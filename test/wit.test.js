@@ -40,6 +40,12 @@ function stand(req, res) {
     else res.writeHead(200, { 'Content-Length': 200000000 });
     return res.end();
   }
+  if (p === '/wit-archive/n/ana/starsize.mp4') {   // a slice that will not say how big the whole is
+    res.writeHead(206, { 'Content-Range': 'bytes 0-999/*', 'Content-Length': 1000 }); return res.end(SMALL);
+  }
+  if (p === '/wit-archive/n/ana/norange.mp4') {    // a slice with no Content-Range at all
+    res.writeHead(206, { 'Content-Length': 1000 }); return res.end(SMALL);
+  }
   if (p === '/wit-archive/n/ana/nosize.bin') { res.writeHead(200, { 'Transfer-Encoding': 'chunked' }); res.write('x'); return res.end(); }
   if (p === '/wit-archive/n/ana/cut.mp4') {
     res.writeHead(200, { 'Content-Type': 'video/mp4', 'Content-Length': 1000 });
@@ -119,7 +125,8 @@ test('a small file is carried, slices and HEAD included; an impossible slice is 
 });
 
 test('a big file, or one of unknown size, is sent to the home server — also when asked for in slices', async () => {
-  for (const [p, hdr] of [['/wit/ana/big.zip', {}], ['/wit/ana/big.zip', { Range: 'bytes=0-' }], ['/wit/ana/nosize.bin', {}]]) {
+  for (const [p, hdr] of [['/wit/ana/big.zip', {}], ['/wit/ana/big.zip', { Range: 'bytes=0-' }], ['/wit/ana/nosize.bin', {}],
+                         ['/wit/ana/starsize.mp4', { Range: 'bytes=0-' }], ['/wit/ana/norange.mp4', { Range: 'bytes=0-' }]]) {
     const r = await raw(p, 'GET', hdr);
     assert.equal(r.status, 302, `${p} ${JSON.stringify(hdr)} was carried`);
     assert.equal(r.headers.location, `http://127.0.0.1:${UP}/wit-archive/n/${p.slice(5)}`);

@@ -639,8 +639,9 @@ function witRelay(req, res, rest) {
     }
     if (sc !== 200 && sc !== 206) { u.resume(); return no(404); }
     // The size of the whole file decides, not of the slice asked for.
+    // A slice (206) must state the whole size; without it the file counts as big.
     const cr = /\/(\d+)$/.exec(u.headers['content-range'] || '');
-    const total = cr ? Number(cr[1]) : Number(u.headers['content-length']);
+    const total = sc === 206 ? (cr ? Number(cr[1]) : NaN) : Number(u.headers['content-length']);
     if (!Number.isFinite(total) || total <= 0 || total > WIT_DIRECT) {
       finish(() => { res.writeHead(302, head({ Location: upstream, 'Cache-Control': 'no-store' })); res.end(); });
       u.destroy();   // after the answer is written, so the cut cannot reach it
