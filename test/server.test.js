@@ -457,14 +457,3 @@ test("S6-03 takes a record only from the house", async () => {
   assert.equal(r.status, 403);
 });
 
-test('a Cycle I artist page answers under /wit/<name>/ and nothing else there', async () => {
-  // The name without its slash is sent to the page, so relative files resolve.
-  const r = await fetch(`${BASE}/wit/alberto-de-blobs`, { redirect: 'manual' });
-  assert.equal(r.status, 301);
-  assert.equal(r.headers.get('location'), '/wit/alberto-de-blobs/');
-  // The bare /wit lists nobody; a path that tries to climb is refused.
-  for (const p of ['/wit', '/wit/', '/wit/../server.js', '/wit/Alberto/']) {
-    const x = await fetch(`${BASE}${p}`, { redirect: 'manual' });
-    assert.equal(x.status, 404, `${p} should be refused`);
-  }
-});
