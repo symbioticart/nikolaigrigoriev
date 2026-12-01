@@ -589,6 +589,47 @@ function runCommand(text, chatId) {
     + '/unmute — вернуть голос');
 }
 
+// === WITHOUT WITNESS · Cycle I artist pages (served at /wit/<name>/) ===
+const WIT_ORIGIN = 'https://ootrohome.tailad4802.ts.net';
+const WIT_BASE = '/wit-archive/n/';
+const WIT_DIRECT = 100e6;   // larger than this goes straight from the home server
+const WIT_CSP = BASE_HEADERS['Content-Security-Policy'] + "; media-src 'self'";
+function witRelay(req, res, rest) {
+  const no = (code) => {
+    // A mistyped name gets the site's own page; a missing file keeps the bare answer.
+    if (code === 404 && (!path.extname(rest) || rest.endsWith('/'))) {
+      return fs.readFile(path.join(__dirname, '404.html'), (err, page) => {
+        res.writeHead(404, head({ 'Content-Type': err ? 'text/plain' : 'text/html', 'Cache-Control': 'no-cache' }));
+        res.end(err ? 'Not found' : page);
+      });
+    }
+    res.writeHead(code, head({ 'Content-Type': 'text/plain; charset=utf-8' })); res.end(code === 404 ? 'Not found' : 'Unavailable');
+  };
+  if (!/^[a-z0-9-]+(\/[A-Za-z0-9._-]+)*\/?$/.test(rest) || rest.includes('..')) return no(404);
+  if (!rest.includes('/')) { res.writeHead(301, head({ Location: `/wit/${rest}/` })); res.end(); return; }
+  const upstream = WIT_ORIGIN + WIT_BASE + rest;
+  const fwd = {};
+  if (req.headers.range) fwd.Range = req.headers.range;
+  const up = https.get(upstream, { headers: fwd, timeout: 20000 }, (u) => {
+    if (u.statusCode !== 200 && u.statusCode !== 206) { u.resume(); return no(404); }
+    const len = Number(u.headers['content-length'] || 0);
+    if (u.statusCode === 200 && len > WIT_DIRECT) {
+      u.destroy();
+      res.writeHead(302, head({ Location: upstream, 'Cache-Control': 'no-store' })); res.end(); return;
+    }
+    const out = { 'Content-Security-Policy': WIT_CSP, 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-cache' };
+    for (const h of ['content-type', 'content-length', 'content-range', 'accept-ranges', 'last-modified', 'etag', 'content-disposition']) {
+      if (u.headers[h]) out[h] = u.headers[h];
+    }
+    res.writeHead(u.statusCode, head(out));
+    if (req.method === 'HEAD') { u.destroy(); res.end(); return; }
+    u.pipe(res);
+    res.on('close', () => u.destroy());
+  });
+  up.on('timeout', () => up.destroy(new Error('timeout')));
+  up.on('error', () => { if (!res.headersSent) no(502); else res.destroy(); });
+}
+
 // === WIT36 — WITHOUT WITNESS intake (served at /wit36) ===
 const wit36Hits = {};
 function wit36Limited(ip) {
@@ -1917,6 +1958,14 @@ if (req.method === 'POST' && req.url.split('?')[0] === '/ops/report') {
     res.end(JSON.stringify(healthObj()));
     return;
   }
+
+  // /wit/<name>/ — each Cycle I artist's own page of WITHOUT WITNESS material
+  // (frames, a feed video, the whole evening), 01.12.2026. The page and
+  // everything small is fetched from the home server and answered from this
+  // origin, so the reader's browser still talks to nobody else. Anything over
+  // WIT_DIRECT bytes (frame archives, the three-hour evening) is not carried
+  // through here: the reader is sent to download it from the home server.
+  if (url === '/wit' || url.startsWith('/wit/')) { witRelay(req, res, url.slice(5)); return; }
 
   // /wit36 — WITHOUT WITNESS (a participatory work; MONOMO). Same origin.
   if (url === '/wit36' || url === '/wit36/') url = '/wit36/index.html';
