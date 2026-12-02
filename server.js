@@ -664,6 +664,105 @@ function witRelay(req, res, rest) {
   up.end();
 }
 
+// === WITHOUT WITNESS · the online room (served at /wit/, session 8 on), 02.12.2026 ===
+// The room lives on the home server (frames, the drawing of moments, the clips);
+// this origin only gives it the address. Pages and small files are carried from
+// WIT_ORIGIN + '/wit/' and answered from here; the room's API is carried both
+// ways (GET and POST, a frame at most WIT_ROOM_BODY bytes). Files over WIT_DIRECT
+// (the three-hour evening) are sent straight from the home server — the page
+// allows that one origin for media and nothing else. Only these paths belong to
+// the room; every other /wit/<name>/ stays with the artist pages above.
+const WIT_ROOM_DIRS = new Set(['static', 'api', 'veil', 'clips']);
+const WIT_ROOM_FILES = new Set(['', 'es/', 'index.html', 'es/index.html', 'evening.mp4', 'evening-34.mp4']);
+const WIT_ROOM_BODY = 3 * 1024 * 1024;
+const WIT_ROOM_CSP = BASE_HEADERS['Content-Security-Policy'] + `; media-src 'self' ${WIT_ORIGIN}`;
+// The room asks for the camera — on this page only, for this origin only.
+const WIT_ROOM_PERM = BASE_HEADERS['Permissions-Policy'].replace('camera=()', 'camera=(self)');
+function witRoomPath(p) {
+  if (!p.startsWith('/wit/')) return null;
+  const rest = p.slice(5);
+  if (!/^[A-Za-z0-9._\/-]*$/.test(rest) || rest.includes('..') || rest.includes('//')) return null;
+  if (WIT_ROOM_FILES.has(rest)) return rest;
+  const i = rest.indexOf('/');
+  return i > 0 && i < rest.length - 1 && WIT_ROOM_DIRS.has(rest.slice(0, i)) ? rest : null;
+}
+function witRoom(req, res, rest) {
+  const api = rest.startsWith('api/'), m = req.method;
+  if (!(m === 'GET' || m === 'HEAD' || (api && m === 'POST'))) {
+    res.writeHead(405, head({ Allow: api ? 'GET, HEAD, POST' : 'GET, HEAD' })); res.end(); req.resume(); return;
+  }
+  let up = null, u = null, settled = false;
+  res.on('close', () => { if (u) u.destroy(); if (up) up.destroy(); });
+  const finish = (fn) => {
+    if (settled || res.headersSent || res.destroyed) return false;
+    settled = true; fn(); return true;
+  };
+  const fail = (code) => finish(() => {
+    res.writeHead(code, head({ 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }));
+    res.end(code === 404 ? 'Not found' : code === 413 ? 'Too large' : 'Unavailable');
+    req.resume();
+  });
+  const q = api ? (req.url.split('?')[1] || '') : '';
+  if (!/^[A-Za-z0-9=&._-]{0,200}$/.test(q)) return fail(404);
+  const upstream = WIT_ORIGIN + '/wit/' + rest + (q ? '?' + q : '');
+  const headers = {};
+  if (api) for (const h of ['content-type', 'x-viewer']) if (req.headers[h]) headers[h] = String(req.headers[h]).slice(0, 200);
+  const range = req.headers.range;
+  if (!api && range && /^bytes=\d*-\d*$/.test(range)) headers.Range = range;
+  if (m === 'POST') {
+    const cl = req.headers['content-length'];
+    if (cl !== undefined) {
+      const len = Number(cl);
+      if (!Number.isInteger(len) || len < 0 || len > WIT_ROOM_BODY) return fail(413);
+      headers['Content-Length'] = len;
+    }
+  }
+  up = WIT_LIB.request(upstream, { method: m, headers, timeout: WIT_TIMEOUT }, (resp) => {
+    u = resp;
+    const cut = () => { if (!res.writableEnded) res.destroy(); };
+    u.on('error', cut);
+    u.on('aborted', cut);
+    if (res.destroyed) { u.destroy(); return; }
+    const sc = u.statusCode;
+    const out = { 'Content-Security-Policy': WIT_ROOM_CSP, 'Permissions-Policy': WIT_ROOM_PERM };
+    if (api) {
+      // The room's own answers (409 a frame already taken, 429 the room is full…) pass as they are.
+      for (const h of ['content-type', 'content-length']) if (u.headers[h]) out[h] = u.headers[h];
+      out['Cache-Control'] = 'no-store';
+      return finish(() => { res.writeHead(sc, head(out)); if (m === 'HEAD') { u.resume(); res.end(); } else u.pipe(res); });
+    }
+    if (sc === 416) {
+      u.resume();
+      return finish(() => { res.writeHead(416, head(u.headers['content-range'] ? { 'Content-Range': u.headers['content-range'] } : {})); res.end(); });
+    }
+    if (sc !== 200 && sc !== 206) { u.resume(); return fail(404); }
+    const cr = /\/(\d+)$/.exec(u.headers['content-range'] || '');
+    const total = sc === 206 ? (cr ? Number(cr[1]) : NaN) : Number(u.headers['content-length']);
+    if (!Number.isFinite(total) || total <= 0 || total > WIT_DIRECT) {
+      finish(() => { res.writeHead(302, head({ Location: upstream, 'Cache-Control': 'no-store' })); res.end(); });
+      u.destroy();
+      return;
+    }
+    for (const h of ['content-type', 'content-length', 'content-range', 'accept-ranges', 'last-modified', 'etag']) if (u.headers[h]) out[h] = u.headers[h];
+    out['Cache-Control'] = 'no-cache';
+    finish(() => {
+      res.writeHead(sc, head(out));
+      if (m === 'HEAD') { u.resume(); res.end(); return; }
+      let carried = 0;
+      u.on('data', (c) => { carried += c.length; if (carried > WIT_DIRECT) { u.destroy(); res.destroy(); } });
+      u.pipe(res);
+    });
+  });
+  up.on('timeout', () => up.destroy(new Error('timeout')));
+  up.on('error', () => { if (!settled) fail(502); else if (!res.writableEnded) res.destroy(); });
+  if (m === 'POST') {
+    let got = 0;
+    req.on('data', (c) => { got += c.length; if (got > WIT_ROOM_BODY) { fail(413); up.destroy(); } else up.write(c); });
+    req.on('end', () => up.end());
+    req.on('error', () => up.destroy());
+  } else up.end();
+}
+
 // === WIT36 — WITHOUT WITNESS intake (served at /wit36) ===
 const wit36Hits = {};
 function wit36Limited(ip) {
@@ -1979,6 +2078,14 @@ if (req.method === 'POST' && req.url.split('?')[0] === '/ops/report') {
     });
     req.on('error', () => { try { res.writeHead(400); res.end(); } catch (e) {} });
     return;
+  }
+
+  // /wit/ — the online room (its API takes POST, so it is answered before the GET-only guard).
+  {
+    const p = req.url.split('?')[0];
+    if (p === '/wit' || p === '/wit/es') { res.writeHead(301, head({ Location: p + '/' })); res.end(); return; }
+    const rest = witRoomPath(p);
+    if (rest !== null) { witRoom(req, res, rest); return; }
   }
 
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, head({})); res.end('Method Not Allowed'); return; }
