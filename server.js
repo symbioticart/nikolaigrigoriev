@@ -689,7 +689,7 @@ function witRoomPath(p) {
 function witRoom(req, res, rest) {
   const api = rest.startsWith('api/'), m = req.method;
   if (!(m === 'GET' || m === 'HEAD' || (api && m === 'POST'))) {
-    res.writeHead(405, head({ Allow: api ? 'GET, HEAD, POST' : 'GET, HEAD', Connection: 'close' })); res.end(); req.destroy(); return;
+    res.writeHead(405, head({ Allow: api ? 'GET, HEAD, POST' : 'GET, HEAD' })); res.end(); req.resume(); return;
   }
   let up = null, u = null, settled = false;
   res.on('close', () => { if (u) u.destroy(); if (up) up.destroy(); });
@@ -698,9 +698,9 @@ function witRoom(req, res, rest) {
     settled = true; fn(); return true;
   };
   const fail = (code) => finish(() => {
-    // A refused body is not read on: the connection is closed after the answer.
-    res.writeHead(code, head({ 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', Connection: 'close' }));
-    res.end(code === 404 ? 'Not found' : code === 413 ? 'Too large' : 'Unavailable', () => req.destroy());
+    res.writeHead(code, head({ 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }));
+    res.end(code === 404 ? 'Not found' : code === 413 ? 'Too large' : 'Unavailable');
+    req.resume();
   });
   const q = api ? (req.url.split('?')[1] || '') : '';
   if (!/^[A-Za-z0-9=&._-]{0,200}$/.test(q)) return fail(404);
@@ -757,11 +757,7 @@ function witRoom(req, res, rest) {
   up.on('error', () => { if (!settled) fail(502); else if (!res.writableEnded) res.destroy(); });
   if (m === 'POST') {
     let got = 0;
-    req.on('data', (c) => {
-      got += c.length;
-      if (got > WIT_ROOM_BODY) { req.pause(); fail(413); up.destroy(); return; }
-      if (!up.write(c)) { req.pause(); up.once('drain', () => req.resume()); }   // a slow home server slows the upload, not the memory
-    });
+    req.on('data', (c) => { got += c.length; if (got > WIT_ROOM_BODY) { fail(413); up.destroy(); } else up.write(c); });
     req.on('end', () => up.end());
     req.on('error', () => up.destroy());
   } else up.end();
@@ -2087,10 +2083,7 @@ if (req.method === 'POST' && req.url.split('?')[0] === '/ops/report') {
   // /wit/ — the online room (its API takes POST, so it is answered before the GET-only guard).
   {
     const p = req.url.split('?')[0];
-    if (p === '/wit' || p === '/wit/es') {
-      if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, head({ Allow: 'GET, HEAD', Connection: 'close' })); res.end(); req.destroy(); return; }
-      res.writeHead(301, head({ Location: p + '/' })); res.end(); return;
-    }
+    if (p === '/wit' || p === '/wit/es') { res.writeHead(301, head({ Location: p + '/' })); res.end(); return; }
     const rest = witRoomPath(p);
     if (rest !== null) { witRoom(req, res, rest); return; }
   }
