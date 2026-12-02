@@ -456,3 +456,4 @@ test("S6-03 takes a record only from the house", async () => {
     headers: { "Content-Type": "application/json", "x-ops-secret": "guess" } });
   assert.equal(r.status, 403);
 });
+

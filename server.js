@@ -589,6 +589,81 @@ function runCommand(text, chatId) {
     + '/unmute — вернуть голос');
 }
 
+// === WITHOUT WITNESS · Cycle I artist pages (served at /wit/<name>/) ===
+// The upstream is fixed (WIT_ORIGIN + WIT_BASE); the request only chooses a
+// path inside it, from a strict alphabet. Overrides exist for the tests only.
+const WIT_ORIGIN = process.env.WIT_ORIGIN || 'https://ootrohome.tailad4802.ts.net';
+const WIT_LIB = WIT_ORIGIN.startsWith('http:') ? http : https;
+const WIT_BASE = '/wit-archive/n/';
+const WIT_DIRECT = Number(process.env.WIT_DIRECT) || 100e6;   // bigger (or of unknown size) goes straight from the home server
+const WIT_TIMEOUT = Number(process.env.WIT_TIMEOUT_MS) || 20000;
+const WIT_CSP = BASE_HEADERS['Content-Security-Policy'] + "; media-src 'self'";
+function witRelay(req, res, rest) {
+  let up = null, u = null, settled = false;
+  res.on('close', () => { if (u) u.destroy(); if (up) up.destroy(); });   // the reader left: stop fetching, at any stage
+  // Exactly one answer per request, never after the reader is gone.
+  const finish = (fn) => {
+    if (settled || res.headersSent || res.destroyed) return false;
+    settled = true; fn(); return true;
+  };
+  const no = (code) => finish(() => {
+    // A mistyped name gets the site's own page; a missing file keeps the bare answer.
+    if (code === 404 && (!path.extname(rest) || rest.endsWith('/'))) {
+      fs.readFile(path.join(__dirname, '404.html'), (err, page) => {
+        if (res.destroyed) return;
+        res.writeHead(404, head({ 'Content-Type': err ? 'text/plain' : 'text/html', 'Cache-Control': 'no-cache' }));
+        res.end(err ? 'Not found' : page);
+      });
+      return;
+    }
+    res.writeHead(code, head({ 'Content-Type': 'text/plain; charset=utf-8' }));
+    res.end(code === 404 ? 'Not found' : 'Unavailable');
+  });
+  if (!/^[a-z0-9-]+(\/[A-Za-z0-9._-]+)*\/?$/.test(rest) || rest.includes('..')) return no(404);
+  if (!rest.includes('/')) return finish(() => { res.writeHead(301, head({ Location: `/wit/${rest}/` })); res.end(); });
+  const upstream = WIT_ORIGIN + WIT_BASE + rest;
+  const isHead = req.method === 'HEAD';
+  const opts = { method: isHead ? 'HEAD' : 'GET', headers: {}, timeout: WIT_TIMEOUT };
+  const range = req.headers.range;
+  if (range && /^bytes=\d*-\d*$/.test(range)) opts.headers.Range = range;   // one range only; anything else is ignored
+  up = WIT_LIB.request(upstream, opts, (resp) => {
+    u = resp;
+    const cut = () => { if (!res.writableEnded) res.destroy(); };   // a broken transfer ends only an unfinished answer
+    u.on('error', cut);
+    u.on('aborted', cut);
+    if (res.destroyed) { u.destroy(); return; }
+    const sc = u.statusCode;
+    if (sc === 416) {
+      u.resume();
+      return finish(() => { res.writeHead(416, head(u.headers['content-range'] ? { 'Content-Range': u.headers['content-range'] } : {})); res.end(); });
+    }
+    if (sc !== 200 && sc !== 206) { u.resume(); return no(404); }
+    // The size of the whole file decides, not of the slice asked for.
+    // A slice (206) must state the whole size; without it the file counts as big.
+    const cr = /\/(\d+)$/.exec(u.headers['content-range'] || '');
+    const total = sc === 206 ? (cr ? Number(cr[1]) : NaN) : Number(u.headers['content-length']);
+    if (!Number.isFinite(total) || total <= 0 || total > WIT_DIRECT) {
+      finish(() => { res.writeHead(302, head({ Location: upstream, 'Cache-Control': 'no-store' })); res.end(); });
+      u.destroy();   // after the answer is written, so the cut cannot reach it
+      return;
+    }
+    const out = { 'Content-Security-Policy': WIT_CSP, 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-cache' };
+    for (const h of ['content-type', 'content-length', 'content-range', 'accept-ranges', 'last-modified', 'etag', 'content-disposition']) {
+      if (u.headers[h]) out[h] = u.headers[h];
+    }
+    finish(() => {
+      res.writeHead(sc, head(out));
+      if (isHead) { u.resume(); res.end(); return; }
+      let carried = 0;   // a lying upstream still cannot push more than WIT_DIRECT through here
+      u.on('data', (c) => { carried += c.length; if (carried > WIT_DIRECT) { u.destroy(); res.destroy(); } });
+      u.pipe(res);
+    });
+  });
+  up.on('timeout', () => up.destroy(new Error('timeout')));
+  up.on('error', () => { if (!settled) no(502); else if (!res.writableEnded) res.destroy(); });
+  up.end();
+}
+
 // === WIT36 — WITHOUT WITNESS intake (served at /wit36) ===
 const wit36Hits = {};
 function wit36Limited(ip) {
@@ -1917,6 +1992,14 @@ if (req.method === 'POST' && req.url.split('?')[0] === '/ops/report') {
     res.end(JSON.stringify(healthObj()));
     return;
   }
+
+  // /wit/<name>/ — each Cycle I artist's own page of WITHOUT WITNESS material
+  // (frames, a feed video, the whole evening), 01.12.2026. The page and
+  // everything small is fetched from the home server and answered from this
+  // origin, so the reader's browser still talks to nobody else. Anything over
+  // WIT_DIRECT bytes (frame archives, the three-hour evening) is not carried
+  // through here: the reader is sent to download it from the home server.
+  if (url === '/wit' || url.startsWith('/wit/')) { witRelay(req, res, url.slice(5)); return; }
 
   // /wit36 — WITHOUT WITNESS (a participatory work; MONOMO). Same origin.
   if (url === '/wit36' || url === '/wit36/') url = '/wit36/index.html';
