@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HOSQ R&amp;D · C–I–O–S · AI-native Capital Holding</title>
+<style>
+  @font-face{font-family:"Manrope";src:url("/fonts/manrope-latin.woff2") format("woff2");font-weight:200 800;font-display:swap}
+  @font-face{font-family:"JBM";src:url("/fonts/jetbrainsmono-latin.woff2") format("woff2");font-weight:100 800;font-display:swap}
+  :root{ --ink:#0a0a0a; --paper:#eee9dd; --paper2:#e2dccb; --line:#d3ccba; --muted:#6b6659; --acc:#b4431c;
+    --sans:"Manrope","Helvetica Neue",Arial,sans-serif; --mono:"JBM",ui-monospace,Menlo,monospace; }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#1a1916;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
+  #deck{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  .slide{position:absolute;width:1600px;height:900px;background:var(--paper);padding:56px 80px 64px;display:none;flex-direction:column;transform-origin:center center;overflow:hidden}
+  .slide.on{display:flex}
+  .hd{display:flex;justify-content:space-between;font-family:var(--mono);font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:14px}
+  .kick{font-family:var(--mono);font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);margin:40px 0 0}
+  h2{margin:12px 0 0;font-size:58px;line-height:1.02;letter-spacing:-.025em;font-weight:700;max-width:1300px}
+  .body{flex:1;display:grid;grid-template-columns:600px 1fr;gap:64px;margin-top:40px;min-height:0}
+  .body.wide{grid-template-columns:1fr}
+  .body.half{grid-template-columns:1fr 1fr}
+  .txt{font-size:21px;line-height:1.5}
+  .txt p{margin:0 0 18px}
+  .txt p.em{font-weight:700}
+  .txt ul{margin:0 0 18px;padding:0;list-style:none}
+  .txt li{padding:9px 0 9px 26px;border-top:1px solid var(--line);position:relative}
+  .txt li:last-child{border-bottom:1px solid var(--line)}
+  .txt ol li{padding-left:4px}.txt ol li::before{display:none}
+  .txt li::before{content:"";position:absolute;left:2px;top:20px;width:9px;height:9px;background:var(--ink)}
+  .txt h3{margin:0 0 6px;font-size:24px;letter-spacing:-.01em}
+  .fig{min-height:0;display:flex;align-items:center;justify-content:center}
+  .fig svg{width:100%;height:100%;max-height:640px;overflow:visible}
+  svg text{font-family:var(--sans);fill:var(--ink)}
+  svg .m{font-family:var(--mono);font-size:13px;letter-spacing:.12em;fill:var(--muted)}
+  .note{font-size:17px;color:var(--muted);line-height:1.5;border-left:3px solid var(--acc);padding-left:16px}
+  table{border-collapse:collapse;width:100%;font-size:20px}
+  th{font-family:var(--mono);font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-align:left;padding:0 0 10px;border-bottom:2px solid var(--ink);font-weight:400}
+  td{padding:13px 16px 13px 0;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.35}
+  td:first-child{font-weight:700;white-space:nowrap}
+  .pg{position:absolute;right:80px;bottom:26px;font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--muted)}
+  /* cover */
+  .cover{justify-content:space-between}
+  .cover h1{font-size:150px;line-height:.9;letter-spacing:-.04em;margin:0;font-weight:800}
+  .cover .sub{font-size:34px;margin-top:34px;max-width:1000px;line-height:1.25}
+  .end h1{font-size:170px}
+  .nav{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:9}
+  .nav b{width:22px;height:4px;background:#4a4740;cursor:pointer}
+  .nav b.on{background:#eee9dd}
+  @media print{
+    @page{size:1600px 900px;margin:0}
+    html,body{overflow:visible;height:auto;background:var(--paper)}
+    #deck{position:static;display:block}
+    .slide{display:flex!important;position:relative;transform:none!important;page-break-after:always;break-after:page}
+    .nav{display:none}
+  }
+</style>
+</head>
+<body>
+<div id="deck">
+
+<!-- 00 COVER -->
+<section class="slide cover">
+  <div class="hd"><span>HOSQ R&amp;D · C–I–O–S</span><span>Investor presentation</span></div>
+  <div>
+    <h1>AI-native<br>Capital Holding</h1>
+    <p class="sub">From business automation to economic asset ownership.</p>
+  </div>
+  <svg viewBox="0 0 1440 90" style="width:100%;height:90px">
+    <g font-size="15">
+      <rect x="0" y="30" width="300" height="44" fill="none" stroke="#0a0a0a"/><text x="150" y="58" text-anchor="middle">Business automation</text>
+      <line x1="300" y1="52" x2="1130" y2="52" stroke="#0a0a0a" stroke-dasharray="2 6"/>
+      <path d="M1122 45 L1136 52 L1122 59" fill="none" stroke="#0a0a0a"/>
+      <rect x="1140" y="30" width="300" height="44" fill="#0a0a0a"/><text x="1290" y="58" text-anchor="middle" style="fill:#eee9dd">Economic asset ownership</text>
+      <text class="m" x="0" y="18">ENTRY POINT</text><text class="m" x="1440" y="18" text-anchor="end">DESTINATION</text>
+    </g>
+  </svg>
+</section>
+
+<!-- 01 -->
+<section class="slide">
+  <div class="hd"><span>HOSQ R&amp;D · C–I–O–S</span><span>01 / 16</span></div>
+  <div class="kick">Slide 01</div>
+  <h2>Investment Thesis</h2>
+  <div class="body">
+    <div class="txt">
+      <p class="em">Intelligence is becoming cheaper, more accessible, and more productive.</p>
+      <p>As intelligence becomes less scarce, economic value shifts towards other resources: ownership, data, customer relationships, exclusive rights, physical assets, and capital.</p>
+      <p>Our goal is not simply to use AI to generate revenue, but to systematically convert AI progress into ownership of economic assets.</p>
+    </div>
+    <div class="fig">
+      <svg viewBox="0 0 820 600">
+        <!-- left: scarcity falling -->
+        <text class="m" x="0" y="20">INTELLIGENCE · SCARCITY</text>
+        <line x1="0" y1="560" x2="250" y2="560" stroke="#0a0a0a"/>
+        <line x1="0" y1="560" x2="0" y2="50" stroke="#0a0a0a"/>
+        <path d="M10 80 C 70 120, 110 380, 240 530" fill="none" stroke="#b4431c" stroke-width="4"/>
+        <text x="120" y="250" font-size="18" font-weight="700">cost ↓</text>
+        <text x="120" y="276" font-size="18" font-weight="700">access ↑</text>
+        <text x="120" y="302" font-size="18" font-weight="700">productivity ↑</text>
+        <text class="m" x="250" y="584" text-anchor="end">TIME →</text>
+        <!-- arrow -->
+        <path d="M290 300 L380 300" stroke="#0a0a0a" stroke-width="2"/><path d="M370 290 L384 300 L370 310" fill="none" stroke="#0a0a0a" stroke-width="2"/>
+        <text class="m" x="335" y="282" text-anchor="middle">VALUE SHIFTS</text>
+        <!-- right: six resources -->
+        <text class="m" x="420" y="20">WHERE VALUE MOVES</text>
+        <g font-size="19" font-weight="600">
+          <rect x="420" y="50"  width="400" height="68" fill="#0a0a0a"/><text x="444" y="92" style="fill:#eee9dd">Ownership</text>
+          <rect x="420" y="130" width="400" height="68" fill="none" stroke="#0a0a0a"/><text x="444" y="172">Data</text>
+          <rect x="420" y="210" width="400" height="68" fill="none" stroke="#0a0a0a"/><text x="444" y="252">Customer relationships</text>
+          <rect x="420" y="290" width="400" height="68" fill="none" stroke="#0a0a0a"/><text x="444" y="332">Exclusive rights</text>
+          <rect x="420" y="370" width="400" height="68" fill="none" stroke="#0a0a0a"/><text x="444" y="412">Physical assets</text>
+          <rect x="420" y="450" width="400" height="68" fill="none" stroke="#0a0a0a"/><text x="444" y="492">Capital</text>
+        </g>
+        <text class="m" x="420" y="560">AI PROGRESS → OWNERSHIP OF ECONOMIC ASSETS</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 02 -->
+<section class="slide">
+  <div class="hd"><span>HOSQ R&amp;D · C–I–O–S</span><span>02 / 16</span></div>
+  <div class="kick">Slide 02</div>
+  <h2>The Problem with Traditional AI Businesses</h2>
+  <div class="body">
+    <div class="txt" style="font-size:19px">
+      <p>Most AI companies monetize the temporary gap between technological capabilities and businesses’ ability to implement them.</p>
+      <p>As AI advances:</p>
+      <ul>
+        <li>Automation becomes more accessible.</li>
+        <li>Software development becomes cheaper.</li>
+        <li>Technological advantages disappear faster.</li>
+        <li>Clients become capable of solving their own problems.</li>
+        <li>Technology intermediaries face increasing pressure on margins.</li>
+      </ul>
+      <p class="em">A business that exclusively sells intelligence and automation risks being disrupted by the very technology on which it is built.</p>
+    </div>
+    <div class="fig">
+      <svg viewBox="0 0 800 560">
+        <text class="m" x="0" y="16">THE TEMPORARY GAP</text>
+        <line x1="40" y1="500" x2="780" y2="500" stroke="#0a0a0a"/>
+        <line x1="40" y1="500" x2="40" y2="40" stroke="#0a0a0a"/>
+        <text class="m" x="780" y="528" text-anchor="end">AI ADVANCES →</text>
+        <!-- gap fill -->
+        <path d="M60 140 C 300 110, 560 90, 760 80 L760 110 C 560 150, 320 330, 60 440 Z" fill="#b4431c" opacity=".14"/>
+        <path d="M60 140 C 300 110, 560 90, 760 80" fill="none" stroke="#0a0a0a" stroke-width="3"/>
+        <path d="M60 440 C 320 330, 560 150, 760 110" fill="none" stroke="#0a0a0a" stroke-width="3" stroke-dasharray="8 6"/>
+        <text x="70" y="104" font-size="17" font-weight="700">Technological capabilities</text>
+        <text x="70" y="470" font-size="17" font-weight="700">Businesses’ ability to implement</text>
+        <line x1="180" y1="132" x2="180" y2="390" stroke="#b4431c" stroke-width="2"/>
+        <text x="192" y="270" font-size="16" style="fill:#b4431c" font-weight="700">wide gap</text>
+        <line x1="700" y1="84" x2="700" y2="116" stroke="#b4431c" stroke-width="2"/>
+        <text x="760" y="60" font-size="16" style="fill:#b4431c" font-weight="700" text-anchor="end">gap closes → margins compress</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 03 -->
+<section class="slide">
+  <div class="hd"><span>HOSQ R&amp;D · C–I–O–S</span><span>03 / 16</span></div>
+  <div class="kick">Slide 03</div>
+  <h2>Our Solution</h2>
+  <div class="body">
+    <div class="txt">
+      <p>We are building a multi-industry AI-native holding company whose competitive advantage lies in its ability to discover, create, acquire, and develop economic assets more effectively than others.</p>
+      <p class="em">Business automation is our entry point, not our final destination.</p>
+      <p>We use it to generate cash flow, explore industries, accumulate assets, and identify investment opportunities.</p>
+    </div>
+    <div class="fig">
+      <svg viewBox="0 0 820 560">
+        <rect x="0" y="210" width="210" height="140" fill="none" stroke="#0a0a0a" stroke-width="2"/>
+        <text class="m" x="105" y="250" text-anchor="middle">ENTRY POINT</text>
+        <text x="105" y="290" text-anchor="middle" font-size="22" font-weight="700">Business</text>
+        <text x="105" y="318" text-anchor="middle" font-size="22" font-weight="700">automation</text>
+        <g stroke="#0a0a0a" fill="none" stroke-width="1.5">
+          <path d="M210 280 C 260 280, 260 70, 320 70"/><path d="M210 280 C 260 280, 260 210, 320 210"/>
+          <path d="M210 280 C 260 280, 260 350, 320 350"/><path d="M210 280 C 260 280, 260 490, 320 490"/>
+        </g>
+        <g font-size="18" font-weight="600">
+          <rect x="320" y="38"  width="250" height="64" fill="#e2dccb"/><text x="340" y="77">Generate cash flow</text>
+          <rect x="320" y="178" width="250" height="64" fill="#e2dccb"/><text x="340" y="217">Explore industries</text>
+          <rect x="320" y="318" width="250" height="64" fill="#e2dccb"/><text x="340" y="357">Accumulate assets</text>
+          <rect x="320" y="458" width="250" height="64" fill="#e2dccb"/><text x="340" y="490">Identify investment</text><text x="340" y="512">opportunities</text>
+        </g>
+        <g stroke="#0a0a0a" fill="none" stroke-width="1.5">
+          <path d="M570 70 C 620 70, 620 280, 640 280"/><path d="M570 210 C 610 210, 610 280, 640 280"/>
+          <path d="M570 350 C 610 350, 610 280, 640 280"/><path d="M570 490 C 620 490, 620 280, 640 280"/>
+        </g>
+        <rect x="640" y="190" width="180" height="180" fill="#0a0a0a"/>
+        <text class="m" x="730" y="232" text-anchor="middle" style="fill:#b9b3a3">DESTINATION</text>
+        <text x="730" y="280" text-anchor="middle" font-size="21" font-weight="700" style="fill:#eee9dd">Economic</text>
+        <text x="730" y="308" text-anchor="middle" font-size="21" font-weight="700" style="fill:#eee9dd">assets</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 04 -->
+<section class="slide">
+  <div class="hd"><span>HOSQ R&amp;D · C–I–O–S</span><span>04 / 16</span></div>
+  <div class="kick">Slide 04</div>
+  <h2>Three Business Engines</h2>
+  <div class="body" style="grid-template-columns:640px 1fr">
+    <div class="txt" style="font-size:19px">
+      <h3>AI Operations</h3>
+      <p>We automate and execute business processes for other companies, generating recurring revenue and industry expertise.</p>
+      <h3>AI Intelligence</h3>
+      <p>We accumulate proprietary technologies, methodologies, licensed data, and knowledge of industry economics. We systematically identify investment opportunities.</p>
+      <h3>AI Capital</h3>
+      <p>We create and acquire companies in which our infrastructure provides a demonstrable economic advantage.</p>
+      <p class="em">All three divisions develop in parallel and reinforce one another.</p>
+    </div>
+    <div class="fig">
+      <svg viewBox="0 0 720 620">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0a0a0a"/></marker></defs>
+        <g fill="none" stroke="#0a0a0a" stroke-width="1.6" marker-end="url(#ar)">
+          <path d="M300 150 Q 170 220 155 380"/><path d="M190 400 Q 205 250 330 165"/>
+          <path d="M420 150 Q 550 220 565 380"/><path d="M530 400 Q 515 250 390 165"/>
+          <path d="M240 500 Q 360 560 480 500"/><path d="M470 470 Q 360 420 250 470"/>
+        </g>
+        <circle cx="360" cy="95" r="88" fill="#0a0a0a"/>
+        <text x="360" y="88" text-anchor="middle" font-size="22" font-weight="700" style="fill:#eee9dd">AI</text>
+        <text x="360" y="114" text-anchor="middle" font-size="22" font-weight="700" style="fill:#eee9dd">Operations</text>
+        <circle cx="150" cy="470" r="88" fill="#e2dccb" stroke="#0a0a0a"/>
+        <text x="150" y="463" text-anchor="middle" font-size="22" font-weight="700">AI</text>
+        <text x="150" y="489" text-anchor="middle" font-size="22" font-weight="700">Intelligence</text>
+        <circle cx="570" cy="470" r="88" fill="#b4431c"/>
+        <text x="570" y="463" text-anchor="middle" font-size="22" font-weight="700" style="fill:#fff">AI</text>
+        <text x="570" y="489" text-anchor="middle" font-size="22" font-weight="700" style="fill:#fff">Capital</text>
+        <text class="m" x="190" y="230" text-anchor="end">EXPERTISE</text>
+        <text class="m" x="530" y="230">CASH FLOW</text>
+        <text class="m" x="360" y="600" text-anchor="middle">OPPORTUNITIES ⇄ ADVANTAGE</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 05 -->
+<section class="slide">
+  <div class="hd"><span>HOSQ R&amp;D · C–I–O–S</span><span>05 / 16</span></div>
+  <div class="kick">Slide 05</div>
+  <h2>Shared Technology Infrastructure</h2>
+  <div class="body">
+    <div class="txt" style="font-size:19px">
+      <p>The holding company is built on a universal architecture for:</p>
+      <ul>
+        <li>Business process assessment.</li>
+        <li>Identification of automation opportunities.</li>
+        <li>Process design and execution.</li>
+        <li>Measurement of economic efficiency.</li>
+        <li>Continuous optimization.</li>
+        <li>Management of our own companies.</li>
+      </ul>
+      <p>We do not compete with foundation model developers. We use the best available technologies.</p>
+      <p class="em">Our software should be replaceable. Our economic positions should be defensible.</p>
+    </div>
+    <div class="fig">
+      <svg viewBox="0 0 820 600">
+        <text class="m" x="0" y="18">ARCHITECTURE · THREE LAYERS</text>
+        <!-- top -->
+        <rect x="0" y="40" width="820" height="130" fill="#0a0a0a"/>
+        <text class="m" x="24" y="72" style="fill:#b9b3a3">DEFENSIBLE</text>
+        <text x="24" y="112" font-size="26" font-weight="700" style="fill:#eee9dd">Economic positions</text>
+        <text x="24" y="146" font-size="16" style="fill:#c9c3b3">portfolio companies · contracts · assets</text>
+        <!-- middle -->
+        <rect x="0" y="190" width="820" height="250" fill="none" stroke="#0a0a0a" stroke-width="2"/>
+        <text class="m" x="24" y="222">SHARED INFRASTRUCTURE · UNIVERSAL ARCHITECTURE</text>
+        <g font-size="16" font-weight="600">
+          <rect x="24"  y="244" width="250" height="80" fill="#e2dccb"/><text x="40" y="278">Process</text><text x="40" y="300">assessment</text>
+          <rect x="285" y="244" width="250" height="80" fill="#e2dccb"/><text x="301" y="278">Automation</text><text x="301" y="300">opportunities</text>
+          <rect x="546" y="244" width="250" height="80" fill="#e2dccb"/><text x="562" y="278">Design</text><text x="562" y="300">&amp; execution</text>
+          <rect x="24"  y="336" width="250" height="80" fill="#e2dccb"/><text x="40" y="370">Efficiency</text><text x="40" y="392">measurement</text>
+          <rect x="285" y="336" width="250" height="80" fill="#e2dccb"/><text x="301" y="370">Continuous</text><text x="301" y="392">optimization</text>
+          <rect x="546" y="336" width="250" height="80" fill="#e2dccb"/><text x="562" y="370">Own-company</text><text x="562" y="392">management</text>
+        </g>
+        <!-- bottom -->
+        <g stroke="#0a0a0a" stroke-dasharray="6 5" fill="none">
+          <rect x="0" y="460" width="190" height="90"/><rect x="210" y="460" width="190" height="90"/>
+          <rect x="420" y="460" width="190" height="90"/><rect x="630" y="460" width="190" height="90"/>
+        </g>
+        <g font-size="15" text-anchor="middle"><text x="95" y="512">Model A</text><text x="305" y="512">Model B</text><text x="515" y="512">Model C</text><text x="725" y="512">Next model</text></g>
+        <text class="m" x="0" y="584">REPLACEABLE · BEST AVAILABLE FOUNDATION MODELS</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 06 -->
+<section class="slide">
+  <div class="hd"><span>HOSQ R&amp;D · C–I–O–S</span><span>06 / 16</span></div>
+  <div class="kick">Slide 06</div>
+  <h2>Business Model</h2>
+  <div class="body" style="grid-template-columns:640px 1fr">
+    <div class="txt">
+      <p>We progressively increase the share of economic value we capture.</p>
+      <table>
+        <tr><th>Model</th><th>Revenue source</th></tr>
+        <tr><td>Automation</td><td>Implementation fees</td></tr>
+        <tr><td>Infrastructure</td><td>Recurring payments</td></tr>
+        <tr><td>Operations</td><td>Business process execution fees</td></tr>
+        <tr><td>Performance</td><td>Share of economic value created</td></tr>
+        <tr><td>Intelligence</td><td>Data and analytics licensing</td></tr>
+        <tr><td>Ownership</td><td>Dividends and capital appreciation</td></tr>
+      </table>
+      <p style="margin-top:22px;font-size:19px">In the long term, we aim to sell economic outcomes rather than technology, and to own the assets that generate those outcomes.</p>
+    </div>
+    <div class="fig">
+      <svg viewBox="0 0 740 580">
+        <text class="m" x="0" y="18">SHARE OF ECONOMIC VALUE CAPTURED</text>
+        <line x1="0" y1="540" x2="740" y2="540" stroke="#0a0a0a"/>
+        <g>
+          <rect x="0"   y="470" width="110" height="70"  fill="#d3ccba"/>
+          <rect x="125" y="410" width="110" height="130" fill="#c4bca7"/>
+          <rect x="250" y="340" width="110" height="200" fill="#a79f8a"/>
+          <rect x="375" y="260" width="110" height="280" fill="#6b6659"/>
+          <rect x="500" y="170" width="110" height="370" fill="#3a3832"/>
+          <rect x="625" y="60"  width="115" height="480" fill="#b4431c"/>
+        </g>
+        <g font-size="15" font-weight="700" text-anchor="middle">
+          <text x="55" y="460">Automation</text><text x="180" y="400">Infrastructure</text><text x="305" y="330">Operations</text>
+          <text x="430" y="250">Performance</text><text x="555" y="160">Intelligence</text><text x="682" y="50">Ownership</text>
+        </g>
+        <g class="m" text-anchor="middle"><text x="55" y="564">01</text><text x="180" y="564">02</text><text x="305" y="564">03</text><text x="430" y="564">04</text><text x="555" y="564">05</text><text x="682" y="564">06</text></g>
+        <path d="M20 440 L 690 90" stroke="#0a0a0a" stroke-dasharray="3 6"/>
+        <text x="40" y="120" font-size="17" font-weight="700">technology →</text>
+        <text x="40" y="144" font-size="17" font-weight="700">outcomes → assets</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 07 -->
+<section class="slide">
+  <div class="hd"><span>HOSQ R&amp;D · C–I–O–S</span><span>07 / 16</span></div>
+  <div class="kick">Slide 07</div>
+  <h2>Every Client Creates Three Types of Value</h2>
+  <div class="body wide" style="grid-template-rows:auto 1fr auto">
+    <div class="fig" style="height:180px">
+      <svg viewBox="0 0 1440 180" style="height:180px">
+        <rect x="620" y="0" width="200" height="60" fill="#0a0a0a"/><text x="720" y="37" text-anchor="middle" font-size="20" font-weight="700" style="fill:#eee9dd">One client</text>
+        <g fill="none" stroke="#0a0a0a" stroke-width="1.6">
+          <path d="M720 60 L720 90 L230 90 L230 170"/><path d="M720 90 L720 170"/><path d="M720 90 L1210 90 L1210 170"/>
+        </g>
+        <g fill="#0a0a0a"><path d="M223 160 L230 174 L237 160Z"/><path d="M713 160 L720 174 L727 160Z"/><path d="M1203 160 L1210 174 L1217 160Z"/></g>
+      </svg>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:40px">
+      <div class="txt" style="border-top:6px solid #a79f8a;padding-top:20px"><div class="m" style="font-family:var(--mono);font-size:13px;letter-spacing:.16em;color:var(--muted)">01 · NOW</div><h3 style="font-size:32px;margin-top:8px">Cash flow</h3><p>Paid automation projects and recurring revenue from business process execution.</p></div>
+      <div class="txt" style="border-top:6px solid #3a3832;padding-top:20px"><div style="font-family:var(--mono);font-size:13px;letter-spacing:.16em;color:var(--muted)">02 · ACCUMULATES</div><h3 style="font-size:32px;margin-top:8px">Compounding assets</h3><p>Reusable technologies, integrations, methodologies, contractual rights, and industry knowledge.</p></div>
+      <div class="txt" style="border-top:6px solid #b4431c;padding-top:20px"><div style="font-family:var(--mono);font-size:13px;letter-spacing:.16em;color:var(--muted)">03 · LATER</div><h3 style="font-size:32px;margin-top:8px">Investment opportunities</h3><p>An understanding of market structures, inefficiencies, and potentially attractive business models.</p></div>
+    </div>
+    <p class="note">The use of client data is governed by contractual agreements. Confidential information is not used to compete with clients.</p>
+  </div>
+</section>
+
+<!-- 08 -->
+<section class="slide">
+  <div class="hd"><span>HOSQ R&amp;D · C–I–O–S</span><span>08 / 16</span></div>
+  <div class="kick">Slide 08</div>
+  <h2>Example: Commercial Real Estate</h2>
+  <div class="body wide" style="grid-template-rows:1fr auto;gap:28px">
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:0;position:relative">
+      <svg viewBox="0 0 1440 60" style="position:absolute;left:0;top:0;width:100%;height:60px" preserveAspectRatio="none">
+        <line x1="20" y1="30" x2="1420" y2="30" stroke="#0a0a0a" stroke-width="2"/>
+        <path d="M1408 22 L1424 30 L1408 38" fill="none" stroke="#0a0a0a" stroke-width="2"/>
+      </svg>
+      <div class="txt step" style="padding:70px 24px 0 0;font-size:19px"><div class="dot" style="position:absolute;top:18px;width:24px;height:24px;border-radius:50%;background:#d3ccba;border:2px solid #0a0a0a"></div><div style="font-family:var(--mono);font-size:13px;letter-spacing:.16em;color:var(--muted);margin-bottom:10px">01 · AUTOMATE</div><p>We automate procurement, financial control, and property operations for management companies.</p></div>
+      <div class="txt step" style="padding:70px 24px 0 0;font-size:19px"><div style="position:absolute;top:18px;width:24px;height:24px;border-radius:50%;background:#a79f8a;border:2px solid #0a0a0a"></div><div style="font-family:var(--mono);font-size:13px;letter-spacing:.16em;color:var(--muted);margin-bottom:10px">02 · EARN &amp; BUILD</div><p>We generate recurring revenue and develop specialized technology modules.</p></div>
+      <div class="txt step" style="padding:70px 24px 0 0;font-size:19px"><div style="position:absolute;top:18px;width:24px;height:24px;border-radius:50%;background:#6b6659;border:2px solid #0a0a0a"></div><div style="font-family:var(--mono);font-size:13px;letter-spacing:.16em;color:var(--muted);margin-bottom:10px">03 · STUDY</div><p>We study the economics of property management and identify structural inefficiencies within the industry.</p></div>
+      <div class="txt step" style="padding:70px 24px 0 0;font-size:19px"><div style="position:absolute;top:18px;width:24px;height:24px;border-radius:50%;background:#0a0a0a;border:2px solid #0a0a0a"></div><div style="font-family:var(--mono);font-size:13px;letter-spacing:.16em;color:var(--muted);margin-bottom:10px">04 · ACQUIRE STAKE</div><p>We acquire a stake in an independent property management company when we can demonstrate the economic advantage of our infrastructure.</p></div>
+      <div class="txt step" style="padding:70px 0 0 0;font-size:19px"><div style="position:absolute;top:18px;width:24px;height:24px;border-radius:50%;background:#b4431c;border:2px solid #0a0a0a"></div><div style="font-family:var(--mono);font-size:13px;letter-spacing:.16em;color:var(--acc);margin-bottom:10px">05 · OWN ASSETS</div><p>Eventually, we may acquire real estate assets directly.</p></div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:stretch;font-family:var(--mono);font-size:13px;letter-spacing:.14em;color:var(--muted)">
+      <div style="flex:2;border-top:2px solid #a79f8a;padding-top:8px">SERVICE PROVIDER</div>
+      <div style="flex:1;border-top:2px solid #6b6659;padding-top:8px">ANALYST</div>
+      <div style="flex:2;border-top:2px solid #b4431c;padding-top:8px;color:var(--acc)">OWNER</div>
+    </div>
+    <p class="note">Commercial real estate is an example of a potential vertical, not a limitation of the holding company’s strategy.</p>
+  </div>
+</section>
+
+<!-- 09 -->
+<section class="slide">
+  <div class="hd"><span>HOSQ R&amp;D · C–I–O–S</span><span>09 / 16</span></div>
+  <div class="kick">Slide 09</div>
+  <h2>The Capital Accumulation Flywheel</h2>
+  <div class="body" style="grid-template-columns:1fr 470px;gap:40px">
+    <div class="fig">
+      <svg viewBox="0 0 1000 640" id="fly"></svg>
+    </div>
+    <div class="txt" style="align-self:center">
+      <div style="font-family:var(--mono);font-size:13px;letter-spacing:.16em;color:var(--muted);margin-bottom:12px">AS A SEQUENCE</div>
+      <ol style="margin:0 0 26px;padding-left:24px;font-size:18px;line-height:1.55">
+        <li>AI progress</li><li>Expanded automation capabilities</li><li>Increased operational efficiency</li>
+        <li>New clients, profits, and industry knowledge</li><li>Discovery of investment opportunities</li>
+        <li>Acquisition of defensible economic assets</li><li>Improved performance of acquired companies</li><li>Growth in equity value</li>
+      </ol>
+      <p class="em">Each generation of AI has the potential to strengthen the entire system.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <div class="hd"><span>HOSQ R&amp;D · C–I–O–S</span><span>10 / 16</span></div>
+  <div class="kick">Slide 10</div>
+  <h2>Investment Strategy</h2>
+  <div class="body">
+    <div class="txt" style="font-size:19px">
+      <p>We seek companies that combine two characteristics:</p>
+      <p class="em" style="font-size:28px">Automatable costs + defensible revenue.</p>
+      <p>We are interested in businesses that own or control:</p>
+      <ul style="columns:2;column-gap:28px">
+        <li>Long-term customer contracts.</li><li>Exclusive rights and licenses.</li><li>Physical infrastructure.</li>
+        <li>Distribution channels.</li><li>Unique data.</li><li>Defensible brands.</li>
+      </ul>
+      <p>Acquiring a business that can be automated is not enough. We must acquire businesses capable of retaining the economic benefits of automation.</p>
+    </div>
+    <div class="fig">
+      <svg viewBox="0 0 800 600">
+        <text class="m" x="400" y="16" text-anchor="middle">TARGET SELECTION MATRIX</text>
+        <g transform="translate(90,40)">
+          <rect x="0" y="0" width="330" height="250" fill="#e2dccb"/>
+          <rect x="340" y="0" width="330" height="250" fill="#b4431c"/>
+          <rect x="0" y="260" width="330" height="250" fill="none" stroke="#d3ccba" stroke-width="2"/>
+          <rect x="340" y="260" width="330" height="250" fill="#e2dccb"/>
+          <text x="165" y="120" text-anchor="middle" font-size="19" font-weight="700">Defensible but</text>
+          <text x="165" y="146" text-anchor="middle" font-size="19" font-weight="700">hard to automate</text>
+          <text x="505" y="105" text-anchor="middle" font-size="24" font-weight="800" style="fill:#fff">TARGET</text>
+          <text x="505" y="140" text-anchor="middle" font-size="17" style="fill:#fff">retains the economic</text>
+          <text x="505" y="164" text-anchor="middle" font-size="17" style="fill:#fff">benefits of automation</text>
+          <text x="165" y="390" text-anchor="middle" font-size="19" font-weight="700" style="fill:#6b6659">Avoid</text>
+          <text x="505" y="375" text-anchor="middle" font-size="19" font-weight="700">Automatable,</text>
+          <text x="505" y="401" text-anchor="middle" font-size="19" font-weight="700">but benefits leak</text>
+          <text x="505" y="427" text-anchor="middle" font-size="16" style="fill:#6b6659">“not enough”</text>
+          <line x1="0" y1="540" x2="670" y2="540" stroke="#0a0a0a" stroke-width="2"/><path d="M660 533 L674 540 L660 547" fill="none" stroke="#0a0a0a" stroke-width="2"/>
+          <text class="m" x="670" y="566" text-anchor="end">AUTOMATABLE COSTS →</text>
+          <line x1="-30" y1="510" x2="-30" y2="0" stroke="#0a0a0a" stroke-width="2"/><path d="M-37 10 L-30 -4 L-23 10" fill="none" stroke="#0a0a0a" stroke-width="2"/>
+          <text class="m" transform="translate(-44,510) rotate(-90)">DEFENSIBLE REVENUE →</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <div class="hd"><span>HOSQ R&amp;D · C–I–O–S</span><span>11 / 16</span></div>
+  <div class="kick">Slide 11</div>
+  <h2>Antifragility</h2>
+  <div class="body wide" style="grid-template-rows:1fr auto;gap:26px">
+    <div id="anti" style="display:grid;grid-template-columns:1fr 70px 1.3fr;align-content:start;font-size:21px"></div>
+    <p class="txt em" style="margin:0;font-size:21px;max-width:1200px">Our objective is not merely to adapt to change, but to create mechanisms that benefit from unexpected changes while limiting downside risk.</p>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <div class="hd"><span>HOSQ R&amp;D · C–I–O–S</span><span>12 / 16</span></div>
+  <div class="kick">Slide 12</div>
+  <h2>Protection Against Disruption</h2>
+  <div class="body wide" style="grid-template-rows:auto 1fr;gap:20px">
+    <p class="txt" style="margin:0">We structure the holding company according to the Barbell Strategy.</p>
+    <div style="display:grid;grid-template-columns:1fr 520px;gap:56px">
+      <svg viewBox="0 0 860 470" style="width:100%;height:100%">
+        <rect x="0" y="40" width="300" height="370" fill="#0a0a0a"/>
+        <rect x="560" y="40" width="300" height="370" fill="#b4431c"/>
+        <rect x="300" y="210" width="260" height="30" fill="#a79f8a"/>
+        <text class="m" x="430" y="200" text-anchor="middle">NO FRAGILE MIDDLE</text>
+        <text class="m" x="150" y="24" text-anchor="middle">PROTECTED CORE</text>
+        <text class="m" x="710" y="24" text-anchor="middle">ASYMMETRIC BETS</text>
+        <g font-size="20" font-weight="600" style="fill:#eee9dd">
+          <text x="24" y="110" style="fill:#eee9dd">Liquidity reserves</text>
+          <text x="24" y="190" style="fill:#eee9dd">Profitable companies</text>
+          <text x="24" y="270" style="fill:#eee9dd">Long-term contracts</text>
+          <text x="24" y="350" style="fill:#eee9dd">Defensible assets</text>
+          <text x="584" y="110" style="fill:#fff">Emerging technologies</text>
+          <text x="584" y="190" style="fill:#fff">Experimental products</text>
+          <text x="584" y="270" style="fill:#fff">New industries</text>
+          <text x="584" y="350" style="fill:#fff">Business acquisition</text>
+          <text x="584" y="376" style="fill:#fff">options</text>
+        </g>
+        <text class="m" x="150" y="440" text-anchor="middle">LARGE · SAFE</text>
+        <text class="m" x="710" y="440" text-anchor="middle">SMALL · HIGH-UPSIDE</text>
+      </svg>
+      <div class="txt" style="align-self:center">
+        <table style="margin-bottom:28px;font-size:18px"><tr><th>Protected core</th><th>Asymmetric bets</th></tr>
+          <tr><td>Liquidity reserves</td><td>Emerging technologies</td></tr>
+          <tr><td>Profitable companies</td><td>Experimental products</td></tr>
+          <tr><td>Long-term contracts</td><td>New industries</td></tr>
+          <tr><td>Defensible assets</td><td>Business acquisition options</td></tr></table>
+        <p style="font-size:18px">We limit leverage, fixed obligations, and irreversible investments.</p>
+        <p style="font-size:18px">We legally and financially isolate the risks of individual companies.</p>
+        <p class="em" style="font-size:18px">No single unsuccessful investment should threaten the survival of the holding company.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <div class="hd"><span>HOSQ R&amp;D · C–I–O–S</span><span>13 / 16</span></div>
+  <div class="kick">Slide 13</div>
+  <h2>Scaling</h2>
+  <div class="body">
+    <div class="txt">
+      <p>Two primary customer acquisition channels:</p>
+      <h3>Self-service</h3>
+      <p>Companies independently identify and automate their business processes using our infrastructure.</p>
+      <h3>Consultant Network</h3>
+      <p>Independent business consultants use our infrastructure to assess, sell, and implement solutions for more complex enterprises.</p>
+      <p class="em">Both channels generate recurring revenue, expand our industry expertise, and create opportunities for asset accumulation.</p>
+    </div>
+    <div class="fig">
+      <svg viewBox="0 0 820 560">
+        <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0a0a0a"/></marker></defs>
+        <rect x="0" y="60" width="220" height="150" fill="#e2dccb"/>
+        <text class="m" x="20" y="92">CHANNEL 01</text><text x="20" y="130" font-size="22" font-weight="700">Self-service</text>
+        <text x="20" y="160" font-size="15" style="fill:#6b6659">companies,</text><text x="20" y="180" font-size="15" style="fill:#6b6659">independently</text>
+        <rect x="0" y="330" width="220" height="150" fill="#e2dccb"/>
+        <text class="m" x="20" y="362">CHANNEL 02</text><text x="20" y="400" font-size="22" font-weight="700">Consultant</text><text x="20" y="426" font-size="22" font-weight="700">Network</text>
+        <text x="20" y="456" font-size="15" style="fill:#6b6659">complex enterprises</text>
+        <g fill="none" stroke="#0a0a0a" stroke-width="1.8" marker-end="url(#ar2)">
+          <path d="M220 135 C 280 135, 280 250, 318 260"/><path d="M220 405 C 280 405, 280 300, 318 290"/>
+        </g>
+        <rect x="320" y="200" width="200" height="160" fill="#0a0a0a"/>
+        <text class="m" x="420" y="240" text-anchor="middle" style="fill:#b9b3a3">SHARED</text>
+        <text x="420" y="285" text-anchor="middle" font-size="22" font-weight="700" style="fill:#eee9dd">Our</text>
+        <text x="420" y="313" text-anchor="middle" font-size="22" font-weight="700" style="fill:#eee9dd">infrastructure</text>
+        <g fill="none" stroke="#0a0a0a" stroke-width="1.8" marker-end="url(#ar2)">
+          <path d="M520 250 C 570 250, 570 110, 618 110"/><path d="M520 280 L618 280"/><path d="M520 310 C 570 310, 570 450, 618 450"/>
+        </g>
+        <g font-size="17" font-weight="600">
+          <rect x="620" y="70" width="200" height="80" fill="none" stroke="#0a0a0a"/><text x="638" y="106">Recurring</text><text x="638" y="128">revenue</text>
+          <rect x="620" y="240" width="200" height="80" fill="none" stroke="#0a0a0a"/><text x="638" y="276">Industry</text><text x="638" y="298">expertise</text>
+          <rect x="620" y="410" width="200" height="80" fill="#b4431c"/><text x="638" y="446" style="fill:#fff">Asset</text><text x="638" y="468" style="fill:#fff">accumulation</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="slide">
+  <div class="hd"><span>HOSQ R&amp;D · C–I–O–S</span><span>14 / 16</span></div>
+  <div class="kick">Slide 14</div>
+  <h2>Go-to-Market Strategy</h2>
+  <div class="body" style="grid-template-columns:560px 1fr">
+    <div class="txt" style="font-size:19px">
+      <p>We start with a single industry selected according to objective economic criteria:</p>
+      <p>We do not build a universal platform in advance. We develop it through real, paid implementations.</p>
+      <p class="em">Specialization is a property of our commercial activity. Universality is a property of our technology architecture.</p>
+      <svg viewBox="0 0 560 140" style="width:100%;margin-top:10px">
+        <rect x="0" y="0" width="270" height="130" fill="#b4431c"/><text class="m" x="18" y="30" style="fill:#f5d9cd">COMMERCIAL ACTIVITY</text>
+        <text x="18" y="84" font-size="26" font-weight="800" style="fill:#fff">Specialization</text>
+        <rect x="290" y="0" width="270" height="130" fill="#0a0a0a"/><text class="m" x="308" y="30" style="fill:#b9b3a3">TECHNOLOGY ARCHITECTURE</text>
+        <text x="308" y="84" font-size="26" font-weight="800" style="fill:#eee9dd">Universality</text>
+      </svg>
+    </div>
+    <div class="fig">
+      <svg viewBox="0 0 820 620">
+        <text class="m" x="410" y="16" text-anchor="middle">INDUSTRY SELECTION FILTER</text>
+        <g font-size="18" font-weight="600" text-anchor="middle">
+          <path d="M0 40 L820 40 L790 110 L30 110 Z" fill="#e2dccb"/><text x="410" y="82">High cost of error.</text>
+          <path d="M34 118 L786 118 L756 188 L64 188 Z" fill="#d3ccba"/><text x="410" y="160">Significant economic potential for automation.</text>
+          <path d="M68 196 L752 196 L722 280 L98 280 Z" fill="#c4bca7"/><text x="410" y="232">Recurring annual contract potential of €100,000</text><text x="410" y="256">or more after full deployment.</text>
+          <path d="M102 288 L718 288 L688 358 L132 358 Z" fill="#a79f8a"/><text x="410" y="330">Repeatable business processes.</text>
+          <path d="M136 366 L684 366 L654 436 L166 436 Z" fill="#6b6659"/><text x="410" y="408" style="fill:#fff">Opportunities to accumulate defensible assets.</text>
+          <path d="M170 444 L650 444 L620 528 L200 528 Z" fill="#3a3832"/><text x="410" y="480" style="fill:#fff">Availability of attractive future</text><text x="410" y="504" style="fill:#fff">acquisition targets.</text>
+        </g>
+        <path d="M410 534 L410 560" stroke="#0a0a0a" stroke-width="2"/><path d="M402 552 L410 566 L418 552" fill="#0a0a0a"/>
+        <rect x="290" y="570" width="240" height="48" fill="#b4431c"/><text x="410" y="601" text-anchor="middle" font-size="18" font-weight="800" style="fill:#fff">ONE INDUSTRY</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="slide">
+  <div class="hd"><span>HOSQ R&amp;D · C–I–O–S</span><span>15 / 16</span></div>
+  <div class="kick">Slide 15</div>
+  <h2>Key Metrics</h2>
+  <div class="body wide" style="grid-template-rows:1fr auto;gap:30px">
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:20px">
+      <div class="mc"><div class="mn">01</div><svg viewBox="0 0 200 110"><rect x="10" y="70" width="30" height="30" fill="#a79f8a"/><rect x="55" y="50" width="30" height="50" fill="#6b6659"/><rect x="100" y="25" width="30" height="75" fill="#3a3832"/><rect x="145" y="0" width="30" height="100" fill="#0a0a0a"/></svg><h3>AI Leverage</h3><p>Gross profit per employee</p></div>
+      <div class="mc"><div class="mn">02</div><svg viewBox="0 0 200 110"><circle cx="100" cy="55" r="48" fill="#e2dccb"/><path d="M100 55 L100 7 A48 48 0 0 1 145 70 Z" fill="#b4431c"/></svg><h3>Rent Capture</h3><p>Share of created economic value we retain</p></div>
+      <div class="mc"><div class="mn">03</div><svg viewBox="0 0 200 110"><rect x="10" y="30" width="60" height="50" fill="none" stroke="#0a0a0a" stroke-width="2"/><text x="40" y="61" text-anchor="middle" font-size="16" font-weight="700">FCF</text><path d="M78 55 L118 55" stroke="#0a0a0a" stroke-width="2"/><path d="M112 48 L122 55 L112 62" fill="none" stroke="#0a0a0a" stroke-width="2"/><rect x="130" y="20" width="60" height="70" fill="#0a0a0a"/><text x="160" y="61" text-anchor="middle" font-size="14" font-weight="700" style="fill:#eee9dd">ASSETS</text></svg><h3>Asset Conversion</h3><p>Conversion of free cash flow into assets</p></div>
+      <div class="mc"><div class="mn">04</div><svg viewBox="0 0 200 110"><rect x="20" y="10" width="60" height="90" fill="#3a3832"/><rect x="120" y="22" width="60" height="78" fill="#3a3832"/><rect x="120" y="10" width="60" height="12" fill="none" stroke="#3a3832" stroke-dasharray="3 3"/><text class="m" x="50" y="0" text-anchor="middle" style="font-size:9px">TODAY</text><text class="m" x="150" y="0" text-anchor="middle" style="font-size:9px">AI EVERYWHERE</text></svg><h3>AI Independence</h3><p>Share of profit retained when AI becomes universally accessible</p></div>
+      <div class="mc"><div class="mn">05</div><svg viewBox="0 0 200 110"><line x1="10" y1="80" x2="190" y2="80" stroke="#d3ccba"/><path d="M10 92 L100 80 C 140 76, 170 40, 190 4" fill="none" stroke="#b4431c" stroke-width="3"/><text class="m" x="10" y="106" style="font-size:9px">CAPPED LOSS</text><text class="m" x="190" y="106" text-anchor="end" style="font-size:9px">OPEN UPSIDE</text></svg><h3>AI Convexity Ratio</h3><p>Benefits from technological uncertainty relative to capital at risk</p></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:28px;background:#0a0a0a;color:#eee9dd;padding:26px 32px">
+      <div style="font-family:var(--mono);font-size:13px;letter-spacing:.16em;color:#b9b3a3;white-space:nowrap">NORTH STAR</div>
+      <div style="font-size:24px;font-weight:700;line-height:1.35">Our primary long-term metric is the growth in our own equity value enabled by our AI infrastructure.</div>
+    </div>
+  </div>
+  <style>
+    .mc{border-top:2px solid var(--ink);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+    .mc .mn{font-family:var(--mono);font-size:13px;letter-spacing:.16em;color:var(--muted)}
+    .mc svg{width:100%;height:130px;margin:10px 0 6px}
+    .mc h3{margin:0;font-size:25px;letter-spacing:-.01em}
+    .mc p{margin:0;font-size:19px;line-height:1.4;color:#3a3832}
+  </style>
+</section>
+
+<!-- 16 -->
+<section class="slide end">
+  <div class="hd"><span>HOSQ R&amp;D · C–I–O–S</span><span>16 / 16</span></div>
+  <div class="kick">Slide 16</div>
+  <h2>Long-Term Ambition</h2>
+  <div class="body" style="grid-template-columns:1fr 560px;gap:70px">
+    <div class="txt" style="font-size:21px">
+      <p>To build a multi-industry holding company that manages a portfolio of businesses and assets through shared AI infrastructure and minimal administrative overhead.</p>
+      <p>We should not decide in advance which businesses we will own.</p>
+      <p>Our objective is to build a system that determines which businesses are worth owning better than anyone else.</p>
+      <p class="em">If everyone gains access to virtually free superhuman intelligence tomorrow, our company should become more valuable, not lose its reason to exist.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;justify-content:space-between">
+      <svg viewBox="0 0 560 300" style="width:100%">
+        <text class="m" x="0" y="14">SHARED AI INFRASTRUCTURE → PORTFOLIO</text>
+        <rect x="0" y="230" width="560" height="56" fill="#0a0a0a"/><text x="280" y="265" text-anchor="middle" font-size="18" font-weight="700" style="fill:#eee9dd">Shared AI infrastructure</text>
+        <g fill="none" stroke="#0a0a0a" stroke-width="1.4"><path d="M50 230 L50 170"/><path d="M160 230 L160 140"/><path d="M270 230 L270 110"/><path d="M380 230 L380 150"/><path d="M490 230 L490 80"/></g>
+        <g><rect x="20" y="130" width="60" height="40" fill="#a79f8a"/><rect x="130" y="100" width="60" height="40" fill="#6b6659"/><rect x="240" y="70" width="60" height="40" fill="#3a3832"/><rect x="350" y="110" width="60" height="40" fill="#a79f8a"/><rect x="460" y="40" width="60" height="40" fill="#b4431c"/></g>
+        <rect x="20" y="190" width="60" height="28" fill="none" stroke="#0a0a0a" stroke-dasharray="3 3"/><text class="m" x="50" y="208" text-anchor="middle" style="font-size:10px">?</text>
+      </svg>
+      <h1 style="font-size:110px;line-height:.92;letter-spacing:-.04em;margin:0;font-weight:800">AI builds.<br><span style="color:var(--acc)">We own.</span></h1>
+    </div>
+  </div>
+</section>
+
+</div>
+<div class="nav" id="nav"></div>
+
+<script>
+/* Slide 09 — flywheel */
+(function(){
+  var steps=["AI progress","Expanded automation capabilities","Increased operational efficiency","New clients, profits, and industry knowledge","Discovery of investment opportunities","Acquisition of defensible economic assets","Improved performance of acquired companies","Growth in equity value"];
+  var cx=500,cy=320,R=245,s=document.getElementById("fly"),ns="http://www.w3.org/2000/svg",h="";
+  h+='<defs><marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0a0a0a"/></marker></defs>';
+  h+='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="#d3ccba" stroke-width="22"/>';
+  for(var i=0;i<8;i++){
+    var a0=(-90+i*45+9)*Math.PI/180,a1=(-90+(i+1)*45-9)*Math.PI/180;
+    h+='<path d="M'+(cx+R*Math.cos(a0))+' '+(cy+R*Math.sin(a0))+' A'+R+' '+R+' 0 0 1 '+(cx+R*Math.cos(a1))+' '+(cy+R*Math.sin(a1))+'" fill="none" stroke="#0a0a0a" stroke-width="2" marker-end="url(#fa)"/>';
+  }
+  h+='<circle cx="'+cx+'" cy="'+cy+'" r="120" fill="#0a0a0a"/>';
+  h+='<text x="'+cx+'" y="'+(cy-8)+'" text-anchor="middle" font-size="22" font-weight="800" style="fill:#eee9dd">Each generation</text>';
+  h+='<text x="'+cx+'" y="'+(cy+20)+'" text-anchor="middle" font-size="22" font-weight="800" style="fill:#eee9dd">of AI</text>';
+  h+='<text x="'+cx+'" y="'+(cy+48)+'" text-anchor="middle" class="m" style="fill:#b9b3a3">STRENGTHENS THE SYSTEM</text>';
+  steps.forEach(function(t,i){
+    var a=(-90+i*45)*Math.PI/180,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);
+    var fill=i===0?"#b4431c":(i===7?"#0a0a0a":"#eee9dd"),tc=(i===0||i===7)?"#fff":"#0a0a0a";
+    h+='<circle cx="'+x+'" cy="'+y+'" r="22" fill="'+fill+'" stroke="#0a0a0a" stroke-width="2"/>';
+    h+='<text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" font-size="14" font-weight="800" style="fill:'+tc+'">'+(i+1)+'</text>';
+    var lx=cx+(R+40)*Math.cos(a),ly=cy+(R+40)*Math.sin(a),anc=Math.abs(Math.cos(a))<.2?"middle":(Math.cos(a)>0?"start":"end");
+    var words=t.split(" "),lines=[],cur="";
+    words.forEach(function(w){ if((cur+" "+w).trim().length>22){lines.push(cur.trim());cur=w;} else cur+=" "+w; }); lines.push(cur.trim());
+    var dy=Math.sin(a)<-.9?-(lines.length-1)*21-4:(Math.sin(a)>.9?14:-(lines.length-1)*10+6);
+    lines.forEach(function(l,j){ h+='<text x="'+lx+'" y="'+(ly+dy+j*21)+'" text-anchor="'+anc+'" font-size="17" font-weight="600">'+l+'</text>'; });
+  });
+  s.innerHTML=h;
+})();
+/* Slide 11 — antifragility rows */
+(function(){
+  var rows=[["AI becomes more powerful","We expand the range of operations we can execute"],["AI becomes cheaper","We reduce operating costs across our businesses"],["Automation margins decline","We retain income from acquired assets"],["New technologies emerge","We adopt them without vendor lock-in"],["Traditional companies become less competitive","We gain new acquisition opportunities"],["AI development slows down","We continue generating revenue from existing operations"]];
+  var el=document.getElementById("anti"),h='<div style="font-family:var(--mono);font-size:13px;letter-spacing:.16em;color:var(--muted);padding-bottom:10px;border-bottom:2px solid #0a0a0a">CHANGE</div><div style="border-bottom:2px solid #0a0a0a"></div><div style="font-family:var(--mono);font-size:13px;letter-spacing:.16em;color:var(--muted);padding-bottom:10px;border-bottom:2px solid #0a0a0a">OUR RESPONSE</div>';
+  rows.forEach(function(r,i){
+    h+='<div style="padding:16px 0;border-bottom:1px solid #d3ccba;color:#3a3832">'+r[0]+'</div>';
+    h+='<div style="border-bottom:1px solid #d3ccba;display:flex;align-items:center"><svg viewBox="0 0 60 20" width="54" height="20"><line x1="2" y1="10" x2="52" y2="10" stroke="#b4431c" stroke-width="2"/><path d="M44 3 L56 10 L44 17" fill="none" stroke="#b4431c" stroke-width="2"/></svg></div>';
+    h+='<div style="padding:16px 0;border-bottom:1px solid #d3ccba;font-weight:700">'+r[1]+'</div>';
+  });
+  el.innerHTML=h;
+})();
+/* deck navigation + scaling */
+(function(){
+  var S=[].slice.call(document.querySelectorAll(".slide")),nav=document.getElementById("nav"),i=0;
+  S.forEach(function(_,k){var b=document.createElement("b");b.onclick=function(){go(k)};nav.appendChild(b);});
+  function fit(){var sc=Math.min(innerWidth/1600,(innerHeight-24)/900);S.forEach(function(s){s.style.transform="scale("+sc+")";});}
+  function go(k){i=Math.max(0,Math.min(S.length-1,k));S.forEach(function(s,j){s.classList.toggle("on",j===i);});
+    [].forEach.call(nav.children,function(b,j){b.classList.toggle("on",j===i);});history.replaceState(null,"","#"+i);}
+  addEventListener("keydown",function(e){
+    if(["ArrowRight","PageDown"," ","Enter"].indexOf(e.key)>-1){e.preventDefault();go(i+1);}
+    if(["ArrowLeft","PageUp","Backspace"].indexOf(e.key)>-1){e.preventDefault();go(i-1);}
+    if(e.key==="Home")go(0); if(e.key==="End")go(S.length-1);
+  });
+  document.getElementById("deck").addEventListener("click",function(e){go(e.clientX>innerWidth/2?i+1:i-1);});
+  addEventListener("resize",fit);fit();go(parseInt(location.hash.slice(1),10)||0);
+})();
+</script>
+</body>
+</html>
