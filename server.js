@@ -665,6 +665,11 @@ function witRelay(req, res, rest) {
 }
 
 // === WIT36 — WITHOUT WITNESS intake (served at /wit36) ===
+const WIT36_ORIGIN = process.env.WIT36_ORIGIN || WIT_ORIGIN;
+const WIT36_HOME = {
+  '/wit36': WIT36_ORIGIN + '/wit36/', '/wit36/': WIT36_ORIGIN + '/wit36/',
+  '/wit36/es': WIT36_ORIGIN + '/wit36/es/', '/wit36/es/': WIT36_ORIGIN + '/wit36/es/',
+};
 const wit36Hits = {};
 function wit36Limited(ip) {
   const now = Date.now();
@@ -2001,7 +2006,11 @@ if (req.method === 'POST' && req.url.split('?')[0] === '/ops/report') {
   // through here: the reader is sent to download it from the home server.
   if (url === '/wit' || url.startsWith('/wit/')) { witRelay(req, res, url.slice(5)); return; }
 
-  // /wit36 — WITHOUT WITNESS (a participatory work; MONOMO). Same origin.
+  // /wit36 — WITHOUT WITNESS. Since 07.12.2026 the exhibition and its online room
+  // live on the home server; this address only sends the reader there, so no
+  // page, frame or film of it passes through this service. The terms and the old
+  // intake endpoints stay here as they were.
+  if (WIT36_HOME[url]) { res.writeHead(302, head({ Location: WIT36_HOME[url], 'Cache-Control': 'no-store' })); res.end(); return; }
   if (url === '/wit36' || url === '/wit36/') url = '/wit36/index.html';
   if (url === '/wit36/terms' || url === '/wit36/terms/') url = '/wit36/terms.html';
   if (url === '/wit36/es' || url === '/wit36/es/') url = '/wit36/es.html';
@@ -2166,8 +2175,12 @@ if (req.method === 'POST' && req.url.split('?')[0] === '/ops/report') {
     const subExt = path.extname(url).toLowerCase();
     const SUB_OK = new Set(['.html', '.js', '.css', '.png', '.jpg', '.woff2', '.svg']);
     if (!SUB_OK.has(subExt)) { res.writeHead(404, head({})); res.end('Not found'); return; }
-    const fp = path.join(dir, decodeURIComponent(url));
-    if (!fp.startsWith(dir)) { res.writeHead(404, head({})); res.end('Not found'); return; }
+    let fp;
+    try { fp = path.join(dir, decodeURIComponent(url)); } catch { fp = ''; }
+    if (fp.includes('\0')) fp = '';   // a NUL would make fs throw and take the whole process down
+    // Each folder keeps to itself: an encoded '..' must not reach the site's own files.
+    const own = path.join(dir, url.split('/')[1]) + path.sep;
+    if (!fp.startsWith(own)) { res.writeHead(404, head({})); res.end('Not found'); return; }
     fs.readFile(fp, (err, data) => {
       if (err) { res.writeHead(404, head({})); res.end('Not found'); return; }
       res.writeHead(200, head({ 'Content-Type': mimeTypes[subExt] || 'text/plain', 'Cache-Control': 'no-cache' }));
@@ -2250,8 +2263,12 @@ if (req.method === 'POST' && req.url.split('?')[0] === '/ops/report') {
     const subExt = path.extname(url).toLowerCase();
     const SUB_OK = new Set(['.html', '.js', '.css', '.png', '.jpg', '.jpeg', '.svg', '.woff2', '.json', '.map', '.webp']);
     if (!SUB_OK.has(subExt)) { res.writeHead(404, head({})); res.end('Not found'); return; }
-    const fp = path.join(dir, decodeURIComponent(url));
-    if (!fp.startsWith(dir)) { res.writeHead(404, head({})); res.end('Not found'); return; }
+    let fp;
+    try { fp = path.join(dir, decodeURIComponent(url)); } catch { fp = ''; }
+    if (fp.includes('\0')) fp = '';   // a NUL would make fs throw and take the whole process down
+    // Each folder keeps to itself: an encoded '..' must not reach the site's own files.
+    const own = path.join(dir, url.split('/')[1]) + path.sep;
+    if (!fp.startsWith(own)) { res.writeHead(404, head({})); res.end('Not found'); return; }
     // Vendored p5 and the woff2 fonts never change (a swap would carry a new
     // path) → cache them hard. Our own painters / css / render host stay
     // `no-cache` but now revalidate cheaply via the ETag serveFile adds.

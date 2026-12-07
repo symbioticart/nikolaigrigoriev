@@ -457,3 +457,20 @@ test("S6-03 takes a record only from the house", async () => {
   assert.equal(r.status, 403);
 });
 
+
+test('/wit36 sends the reader to the home server; terms and intake stay here', async () => {
+  for (const [from, to] of [['/wit36', '/wit36/'], ['/wit36/', '/wit36/'], ['/wit36/es', '/wit36/es/'], ['/wit36/es/', '/wit36/es/']]) {
+    const r = await fetch(BASE + from, { redirect: 'manual' });
+    assert.equal(r.status, 302, from);
+    assert.equal(r.headers.get('location'), (process.env.WIT36_ORIGIN || process.env.WIT_ORIGIN || 'https://ootrohome.tailad4802.ts.net') + to, from);
+  }
+  assert.equal((await fetch(`${BASE}/wit36/terms`, { redirect: 'manual' })).status, 200);
+});
+
+test('an encoded .. cannot climb out of a folder to the site\'s own files', async () => {
+  for (const p of ['/lab/..%2fserver.js', '/wit36/..%2fserver.js', '/assets/..%2fpackage.json', '/art/..%2f..%2fetc%2fpasswd.js', '/assets/%E0%A4%A.js', '/lab/x%00.js', '/assets/x%00.js']) {
+    assert.equal((await fetch(BASE + p)).status, 404, p);
+  }
+  assert.equal((await fetch(`${BASE}/lab/`)).status, 200);
+  assert.equal((await fetch(`${BASE}/health`)).status, 200, 'still alive');
+});
