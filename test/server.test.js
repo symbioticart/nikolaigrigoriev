@@ -222,6 +222,40 @@ test('an incomplete application is refused', async () => {
   assert.ok(r.status >= 400, 'a half-filled application was accepted');
 });
 
+test('an application Telegram did not take is not reported as received', async () => {
+  const r = await fetch(`${BASE}/wit36/apply`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: 'Probe', email: 'probe@example.com', link: 'example.com', statement: 'probe', consent: true, call: 'cycle-2', lang: 'ru' }),
+  });
+  assert.equal(r.status, 503);
+});
+
+test('the intake survives a body and a caller that mean harm', async () => {
+  const post = (body, headers) => fetch(`${BASE}/wit36/apply`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body });
+  assert.equal((await post('{"name":{"toString":1}}', { 'x-forwarded-for': '__proto__' })).status, 400);
+  assert.equal((await post('null', { 'x-forwarded-for': 'constructor' })).status, 400);
+  assert.equal((await post('x', { 'x-forwarded-for': '10.0.0.9', 'Content-Type': 'text/plain' })).status, 415);
+  assert.equal((await fetch(`${BASE}/health`)).status, 200);
+});
+
+test('/wit opens in two languages and lets only the room ask for the camera', async () => {
+  for (const [p, lang] of [['/wit/', 'en'], ['/wit/es/', 'es']]) {
+    const r = await fetch(`${BASE}${p}`);
+    assert.equal(r.status, 200);
+    assert.match(r.headers.get('permissions-policy'), /camera=\(self "https:\/\/wit\.monomo\.space"\), microphone=\(\)/);
+    assert.match(r.headers.get('content-security-policy'), /frame-src https:\/\/wit\.monomo\.space;/);
+    const html = await r.text();
+    assert.ok(html.includes(`<html lang="${lang}">`));
+    assert.equal(html.match(/og:image/g).length, 1);
+    assert.equal((await fetch(`${BASE}${p.slice(0, -1)}`, { redirect: 'manual' })).status, 301);
+  }
+  for (const f of ['page.css', 'page.js', 'fonts/Activist.otf', 'img/og.jpg', 'img/m-logo-white.svg']) assert.equal((await fetch(`${BASE}/wit/${f}`)).status, 200, f);
+  const v = await fetch(`${BASE}/wit/img/hero-l.mp4`, { headers: { Range: 'bytes=0-1' } });
+  assert.equal(v.status, 206); assert.equal((await v.arrayBuffer()).byteLength, 2);
+  assert.equal((await fetch(`${BASE}/wit/img/hero-l.mp4`, { headers: { Range: 'bytes=99999999-' } })).status, 416);
+  assert.match((await fetch(`${BASE}/`)).headers.get('permissions-policy'), /camera=\(\)/);
+});
+
 test('a method the site does not use is refused', async () => {
   const r = await fetch(`${BASE}/`, { method: 'DELETE' });
   assert.equal(r.status, 405);

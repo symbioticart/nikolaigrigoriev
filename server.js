@@ -112,7 +112,7 @@ const STATE = {
 const mimeTypes = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json',
-  '.map': 'application/json', '.woff2': 'font/woff2',
+  '.map': 'application/json', '.woff2': 'font/woff2', '.otf': 'font/otf',
   '.webp': 'image/webp', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml',
 };
 
@@ -160,7 +160,7 @@ function sharedHead(html, host) {
     + tag('property', 'og:site_name', 'Nikolai Grigoriev')
     + tag('property', 'og:title', title)
     + tag('property', 'og:description', desc)
-    + tag('property', 'og:image', `${site}/og.jpg`)
+    + (/property="og:image"/.test(html) ? '' : tag('property', 'og:image', `${site}/og.jpg`))
     + tag('name', 'twitter:card', 'summary_large_image')
     + tag('name', 'twitter:title', title)
     + tag('name', 'twitter:description', desc);
@@ -207,6 +207,29 @@ function serveFile(req, res, fp, mime, cache, extra) {
   });
 }
 
+// A film is asked for in slices: Safari will not play one that cannot be sliced.
+function serveVideo(req, res, fp) {
+  fs.stat(fp, (e, st) => {
+    if (e || !st.isFile()) { res.writeHead(404, head({})); res.end('Not found'); return; }
+    const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+    let a = 0, b = st.size - 1;
+    const cut = !!m && (m[1] !== '' || m[2] !== '');
+    if (cut) {
+      if (m[1] === '') a = Math.max(0, st.size - Number(m[2]));
+      else { a = Number(m[1]); if (m[2] !== '') b = Math.min(b, Number(m[2])); }
+      if (a > b) { res.writeHead(416, head({ 'Content-Range': `bytes */${st.size}` })); res.end(); return; }
+    }
+    res.writeHead(cut ? 206 : 200, head(Object.assign({
+      'Content-Type': 'video/mp4', 'Content-Length': b - a + 1, 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=86400',
+    }, cut ? { 'Content-Range': `bytes ${a}-${b}/${st.size}` } : {})));
+    if (req.method === 'HEAD') { res.end(); return; }
+    const f = fs.createReadStream(fp, { start: a, end: b });
+    f.on('error', () => res.destroy());
+    res.on('close', () => f.destroy());
+    f.pipe(res);
+  });
+}
+
 // Serve a live JSON payload with an ETag over its body: identical data (no new
 // day, no new sync) revalidates to a 304, so the ~0.5 MB record is not re-sent
 // on every navigation — yet any change mints a new ETag and is delivered at once.
@@ -227,7 +250,7 @@ const OPS = {
   muteUntil: 0,          // /mute
   lastDigestDate: null,  // Barcelona date of the last evening digest
   lastNotifiedDay: null, // last data day announced to the channel
-  apps: [],              // wit36 applications since boot: { ts, name, lang }
+  apps: [],              // wit36 applications since boot: { ts, lang }
   rsvps: [],             // wit36 screening registrations (29.11) since boot: { ts, name, lang }, last 500
   rsvpTotal: 0,          // all registrations since boot (the list above is capped)
   lastSyncSlot: null,    // Barcelona slot key of the last scheduled sync
@@ -275,7 +298,7 @@ function tgApiConfirmed(method, payload) {
       const mod = TG_API.startsWith('http://') ? http : https;
       const req = mod.request(`${TG_API}/bot${tok}/${method}`,
         { method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) } },
-        r => { let d = ''; r.on('data', c => { d += c; }); r.on('end', () => { try { resolve(JSON.parse(d).ok === true); } catch (e) { resolve(false); } }); });
+        r => { let d = ''; r.on('data', c => { d += c; }); r.on('end', () => { try { resolve(JSON.parse(d).ok === true); } catch (e) { resolve(false); } }); r.on('close', () => resolve(false)); });
       req.on('error', () => resolve(false));
       req.setTimeout(8000, () => { req.destroy(); resolve(false); });
       req.write(body); req.end();
@@ -560,7 +583,7 @@ function runCommand(text, chatId) {
   }
   if (cmd === '/apps') {
     const week = OPS.apps.filter(a => Date.now() - Date.parse(a.ts) < 7 * 864e5);
-    const lines = week.slice(-20).map(a => `• ${a.ts.slice(0, 16).replace('T', ' ')} — ${a.name} (${a.lang.toUpperCase()})`);
+    const lines = week.slice(-20).map(a => `• ${a.ts.slice(0, 16).replace('T', ' ')} — ${a.lang.toUpperCase()}`);
     reply(`Заявки WIT36 за 7 дней: ${week.length}\n${lines.join('\n') || '— пока нет'}\n\nПолные тексты приходят отдельными сообщениями. Считаю с запуска сервера, ${ruAgo(Date.now() - BOOT_TIME)}.`);
     return;
   }
@@ -664,18 +687,36 @@ function witRelay(req, res, rest) {
   up.end();
 }
 
+// /wit — the open call of WITHOUT WITNESS, told as one page (EN, ES).
+// The artists' own pages keep living under the same address, /wit/<name>/.
+// It ends in the living exhibition: open fragments play from the room's own server,
+// and the room opens in a frame that may ask for the camera. Only these two
+// pages lift the site's refusal, and only for that one address.
+const EM_ROOM = 'https://wit.monomo.space';
+const EM_PAGES = { '/wit/': 'index.html', '/wit/es/': 'es/index.html' };
+const EM_FILE = /^\/wit\/(page\.(css|js)|fonts\/[\w.-]+\.otf|img\/[\w.-]+\.(jpg|svg|mp4))$/;
+const EM_HEADERS = {
+  'Content-Security-Policy': BASE_HEADERS['Content-Security-Policy'].replace("frame-src 'self'; child-src 'self'", `frame-src ${EM_ROOM}; child-src ${EM_ROOM}; media-src 'self' ${EM_ROOM}`),
+  'Permissions-Policy': BASE_HEADERS['Permissions-Policy'].replace('camera=()', `camera=(self "${EM_ROOM}")`),
+};
+
 // === WIT36 — WITHOUT WITNESS intake (served at /wit36) ===
 const WIT36_ORIGIN = process.env.WIT36_ORIGIN || WIT_ORIGIN;
 const WIT36_HOME = {
   '/wit36': WIT36_ORIGIN + '/wit36/', '/wit36/': WIT36_ORIGIN + '/wit36/',
   '/wit36/es': WIT36_ORIGIN + '/wit36/es/', '/wit36/es/': WIT36_ORIGIN + '/wit36/es/',
 };
-const wit36Hits = {};
+// A Map, not an object: the key is the caller's word, and '__proto__' is a word.
+const wit36Hits = new Map();
+function wit36Ip(req) {
+  return String(req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.socket.remoteAddress || '?').split(',')[0].trim();
+}
 function wit36Limited(ip) {
   const now = Date.now();
-  wit36Hits[ip] = (wit36Hits[ip] || []).filter(t => now - t < 60000);
-  if (wit36Hits[ip].length >= 5) return true;
-  wit36Hits[ip].push(now);
+  const live = (wit36Hits.get(ip) || []).filter(t => now - t < 60000);
+  wit36Hits.set(ip, live);
+  if (live.length >= 5) return true;
+  live.push(now);
   return false;
 }
 // The map above is keyed by caller address and was never emptied: on a process
@@ -683,19 +724,19 @@ function wit36Limited(ip) {
 // Sweep the spent ones hourly.
 setInterval(() => {
   const now = Date.now();
-  for (const ip of Object.keys(wit36Hits)) {
-    const live = wit36Hits[ip].filter(t => now - t < 60000);
-    if (live.length) wit36Hits[ip] = live; else delete wit36Hits[ip];
+  for (const [ip, hits] of wit36Hits) {
+    const live = hits.filter(t => now - t < 60000);
+    if (live.length) wit36Hits.set(ip, live); else wit36Hits.delete(ip);
   }
 }, 3600000).unref?.();
 // Deliver each application in full via Telegram — the sole store (reuses the TG_* env).
 // Applications are never muted and never dropped: they go straight to the API.
 function notifyApplication(rec) {
   const chat = process.env.TG_CHAT_ID;
-  if (!chat) return;
-  const lang = rec.lang === 'es' ? 'ES' : (rec.lang === 'ca' ? 'CA' : 'EN');
+  if (!chat) return Promise.resolve(false);
+  const lang = rec.lang.toUpperCase();
   const text =
-    `📨 WITHOUT WITNESS — new application\n` +
+    `📨 WITHOUT WITNESS — new application${rec.cycle2 ? ', Cycle II' : ''}\n` +
     `Name: ${rec.name || '—'}\n` +
     `Email: ${rec.email || '—'}\n` +
     `Link: ${rec.link || '—'}\n` +
@@ -703,7 +744,7 @@ function notifyApplication(rec) {
     `Consent: ${rec.consent === true ? 'yes' : 'no'}\n` +
     `Submitted: ${rec.ts}\n\n` +
     `Statement:\n${rec.statement || '—'}`;
-  tgApi('sendMessage', { chat_id: chat, text, disable_web_page_preview: true });
+  return tgApiConfirmed('sendMessage', { chat_id: chat, text, disable_web_page_preview: true });
 }
 
 // Each guest registration for the screening evening (29.11.2026) — same channel,
@@ -1924,27 +1965,33 @@ if (req.method === 'POST' && req.url.split('?')[0] === '/ops/report') {
 
   // WIT36 application intake — POST /wit36/apply (must precede the GET-only guard).
   if (req.method === 'POST' && req.url.split('?')[0] === '/wit36/apply') {
-    const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '?').toString().split(',')[0].trim();
+    const ip = wit36Ip(req);
     if (wit36Limited(ip)) { res.writeHead(429, head({ 'Content-Type': 'application/json' })); res.end(JSON.stringify({ ok: false, error: 'Too many attempts. Try again in a minute.' })); return; }
+    if (!/^application\/json\b/i.test(req.headers['content-type'] || '')) { res.writeHead(415, head({ 'Content-Type': 'application/json' })); res.end(JSON.stringify({ ok: false, error: 'Bad request.' })); return; }
     let body = '';
     req.on('data', c => { body += c; if (body.length > 65536) req.destroy(); });
     req.on('end', () => {
       let d = {}; try { d = JSON.parse(body || '{}'); } catch (e) {}
       if (!d || typeof d !== 'object') d = {};   // a body of null, a number or a string must not crash the server
       if (d.website) { res.writeHead(200, head({ 'Content-Type': 'application/json' })); res.end('{"ok":true}'); return; } // honeypot filled → drop
-      const name = (d.name || '').toString().trim(), email = (d.email || '').toString().trim(), link = (d.link || '').toString().trim(), st = (d.statement || '').toString().trim();
+      const str = v => (typeof v === 'string' ? v.trim() : '');
+      const name = str(d.name), email = str(d.email), link = str(d.link), st = str(d.statement);
       if (!name || !email || !link || !st) { res.writeHead(400, head({ 'Content-Type': 'application/json' })); res.end(JSON.stringify({ ok: false, error: 'Please fill all four fields.' })); return; }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { res.writeHead(400, head({ 'Content-Type': 'application/json' })); res.end(JSON.stringify({ ok: false, error: "That email doesn't look right." })); return; }
-      if (st.split(/\s+/).length > 150) { res.writeHead(400, head({ 'Content-Type': 'application/json' })); res.end(JSON.stringify({ ok: false, error: 'Your statement is over 150 words.' })); return; }
+      if (st.split(/\s+/).length > 150 || st.length > 2500) { res.writeHead(400, head({ 'Content-Type': 'application/json' })); res.end(JSON.stringify({ ok: false, error: 'Your statement is over 150 words.' })); return; }
       if (d.consent !== true) { res.writeHead(400, head({ 'Content-Type': 'application/json' })); res.end(JSON.stringify({ ok: false, error: 'Please accept the Terms & Privacy.' })); return; }
       // consent + ts stored as proof of consent (art. 7.1 GDPR)
-      const lang = (d.lang === 'es' || d.lang === 'ca') ? d.lang : 'en';
-      const rec = { ts: new Date().toISOString(), name: name.slice(0, 200), email: email.slice(0, 200), link: link.slice(0, 400), statement: st.slice(0, 2000), consent: true, lang };
-      console.log('[wit36] APPLICATION', rec.ts, rec.name, lang);
-      notifyApplication(rec);   // Telegram is the sole store — nothing written to disk
-      OPS.apps.push({ ts: rec.ts, name: rec.name, lang: rec.lang });   // /apps counter (in-memory)
-      if (OPS.apps.length > 200) OPS.apps.shift();
-      res.writeHead(200, head({ 'Content-Type': 'application/json' })); res.end('{"ok":true}');
+      const lang = ['es', 'ca'].includes(d.lang) ? d.lang : 'en';
+      const rec = { ts: new Date().toISOString(), name: name.slice(0, 200), email: email.slice(0, 200), link: link.slice(0, 400), statement: st, consent: true, lang, cycle2: d.call === 'cycle-2' };
+      // Telegram is the sole store — nothing written to disk, no names in the logs.
+      // Success only once Telegram has the message; otherwise the artist is asked to retry.
+      notifyApplication(rec).then(sent => {
+        console.log('[wit36] APPLICATION', rec.ts, lang, sent ? 'sent' : 'NOT SENT');
+        if (!sent) { res.writeHead(503, head({ 'Content-Type': 'application/json' })); res.end(JSON.stringify({ ok: false, error: 'We could not receive your application. Please try again in a minute or write to nikolai@monomo.space.' })); return; }
+        OPS.apps.push({ ts: rec.ts, lang: rec.lang });   // /apps counter (in-memory)
+        if (OPS.apps.length > 200) OPS.apps.shift();
+        res.writeHead(200, head({ 'Content-Type': 'application/json' })); res.end('{"ok":true}');
+      });
     });
     req.on('error', () => { try { res.writeHead(400); res.end(); } catch (e) {} });
     return;
@@ -1953,7 +2000,7 @@ if (req.method === 'POST' && req.url.split('?')[0] === '/ops/report') {
   // WIT36 screening evening (29.11.2026) — guest registration, POST /wit36/rsvp.
   // Same limiter and honeypot as /apply; Telegram is the sole store.
   if (req.method === 'POST' && req.url.split('?')[0] === '/wit36/rsvp') {
-    const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '?').toString().split(',')[0].trim();
+    const ip = wit36Ip(req);
     const say = (code, obj) => { res.writeHead(code, head({ 'Content-Type': 'application/json' })); res.end(JSON.stringify(obj)); };
     if (wit36Limited(ip)) { say(429, { ok: false, error: 'Too many attempts. Try again in a minute.' }); return; }
     if (!/^application\/json\b/i.test(req.headers['content-type'] || '')) { say(415, { ok: false, error: 'Bad request.' }); return; }
@@ -1964,7 +2011,7 @@ if (req.method === 'POST' && req.url.split('?')[0] === '/ops/report') {
       if (!d || typeof d !== 'object') d = {};   // a body of null, a number or a string must not crash the server
       if (d.website) { say(200, { ok: true }); return; } // honeypot filled → drop
       // one line each: no newlines or control characters can forge lines in the Telegram message
-      const clean = v => (v || '').toString().replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ').replace(/\s+/g, ' ').trim();
+      const clean = v => (typeof v === 'string' ? v : '').replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ').replace(/\s+/g, ' ').trim();
       const name = clean(d.name), email = clean(d.email);
       if (!name || !email) { say(400, { ok: false, error: 'Please fill in your name and email.' }); return; }
       if (name.length > 200 || email.length > 200) { say(400, { ok: false, error: 'That is too long.' }); return; }
@@ -2004,7 +2051,15 @@ if (req.method === 'POST' && req.url.split('?')[0] === '/ops/report') {
   // origin, so the reader's browser still talks to nobody else. Anything over
   // WIT_DIRECT bytes (frame archives, the three-hour evening) is not carried
   // through here: the reader is sent to download it from the home server.
-  if (url === '/wit' || url.startsWith('/wit/')) { witRelay(req, res, url.slice(5)); return; }
+  // /wit itself is the open call; its own files are named one by one, the rest is the artists'.
+  if (EM_PAGES[url]) { servePage(req, res, path.join(__dirname, 'wit', EM_PAGES[url]), 'no-cache', EM_HEADERS); return; }
+  if (EM_PAGES[url + '/']) { res.writeHead(301, head({ Location: url + '/' })); res.end(); return; }
+  if (EM_FILE.test(url)) {
+    const fp = path.join(__dirname, url);
+    if (url.endsWith('.mp4')) serveVideo(req, res, fp); else serveFile(req, res, fp, mimeTypes[path.extname(url)], 'no-cache');
+    return;
+  }
+  if (url.startsWith('/wit/')) { witRelay(req, res, url.slice(5)); return; }
 
   // /wit36 — WITHOUT WITNESS. Since 07.12.2026 the exhibition and its online room
   // live on the home server; this address only sends the reader there, so no
