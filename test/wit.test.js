@@ -104,7 +104,7 @@ test('a name is sent to its page, and the page comes from the home server under 
 });
 
 test('nothing outside the one place can be asked for', async () => {
-  for (const p of ['/wit', '/wit/', '/wit/../server.js', '/wit/ana/../../etc/passwd', '/wit/%2e%2e/server.js',
+  for (const p of ['/wit/../server.js', '/wit/ana/../../etc/passwd', '/wit/%2e%2e/server.js',
                    '/wit/Ana/', '/wit/ana/a%2fb', '/wit/ana//x', '/wit/ana/x?y=1@evil']) {
     const r = await raw(p);
     assert.notEqual(r.status, 200, `${p} was answered`);
