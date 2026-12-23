@@ -211,7 +211,7 @@ function serveFile(req, res, fp, mime, cache, extra) {
 function serveVideo(req, res, fp) {
   fs.stat(fp, (e, st) => {
     if (e || !st.isFile()) { res.writeHead(404, head({})); res.end('Not found'); return; }
-    const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+    const m = req.method === 'GET' && !req.headers['if-range'] && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
     let a = 0, b = st.size - 1;
     const cut = !!m && (m[1] !== '' || m[2] !== '');
     if (cut) {
