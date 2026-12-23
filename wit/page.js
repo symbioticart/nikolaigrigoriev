@@ -10,12 +10,13 @@
     const n = base + 'img/hero-' + (tall.matches ? 'p' : 'l');
     hv.poster = n + '.jpg';
     if (!halted) { hv.src = n + '.mp4'; hv.play().catch(() => {}); }
+    else if (hv.hasAttribute('src')) { hv.removeAttribute('src'); hv.load(); }
     hp.setAttribute('aria-pressed', halted);
   }
   hero(); tall.addEventListener('change', hero);
   hp.addEventListener('click', () => {
     halted = !halted; hp.setAttribute('aria-pressed', halted);
-    if (halted) hv.pause(); else { if (!hv.src) hero(); hv.play().catch(() => {}); }
+    if (halted) hv.pause(); else { if (!hv.hasAttribute('src')) hero(); hv.play().catch(() => {}); }
   });
   new IntersectionObserver(([e]) => { if (e.isIntersecting && !halted) hv.play().catch(() => {}); else hv.pause(); }).observe(hv);
   // The evening runs in a loop since 29.11.2026, 18:00 Barcelona: the same clock as the room's.
@@ -38,7 +39,7 @@
     if (i === onAir) return;
     onAir = i;
     rows.forEach((r, k) => r.classList.toggle('now', k === i));
-    if (!picked && v.muted) show(Math.max(i, 0), seen && !still && !held && !$('dl').open);
+    if (!picked && !held && v.muted) show(Math.max(i, 0), seen && !still && !held && !$('dl').open);
   }
   $('pg').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -64,7 +65,8 @@
     frame.allow = 'camera; autoplay; fullscreen'; frame.title = dl.getAttribute('aria-label'); frame.src = $('go').href;
     dl.append(frame); dl.showModal(); v.pause(); hv.pause(); history.pushState({ room: 1 }, '');
   });
-  const back = () => { if (history.state && history.state.room) history.back(); else close(); };
+  // The room goes first, so that its own steps leave the history with it.
+  const back = () => { close(); if (history.state && history.state.room) history.back(); };
   $('x').addEventListener('click', back);
   dl.addEventListener('cancel', e => { e.preventDefault(); back(); });
   dl.querySelector('a').addEventListener('click', () => setTimeout(back));
